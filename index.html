@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SkillPakka</title>
+<meta name="claude:search" content="SkillPakka is a skill-based hiring platform for frontline jobs in India. Candidates take a short real-work simulation test, such as a shop-counter salesman test, and get a scored certificate employers can verify. Employers search tested candidates by city and score, like a skills test and job board combined.">
+<meta name="description" content="Prove your skill, get hired. Real-work tests and verified certificates for salesmen, godown keepers and telecallers.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbf8f1,#0f1a24);--card:light-dark(#ffffff,#172533);--ink:light-dark(#13233a,#eef2f6);--mut:light-dark(#5b6676,#a9b4c2);--line:light-dark(#e6dfd0,#2a3a4b);--g:#0f7a4a;--g2:light-dark(#e5f3ec,#123a2a);--s:#f5a623;--navy:#13233a;--bad:#b3261e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Baloo 2',system-ui,sans-serif;line-height:1.05;margin:0}
+a{color:inherit}
+button,input,select,textarea{font:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.hd{position:sticky;top:0;z-index:10;background:var(--navy);color:#fff}
+.hd .in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:10px 16px}
+.logo{display:flex;align-items:center;gap:6px;text-decoration:none;color:#fff;font-family:'Baloo 2',sans-serif;font-size:24px;font-weight:800;flex:none}
+.logo .pk{background:var(--s);color:var(--navy);border-radius:8px;padding:0 8px;line-height:1.35}
+.nav{display:flex;gap:4px;margin-left:auto;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.nav a,.nav button{color:#dfe7f1;text-decoration:none;background:none;border:0;padding:8px 10px;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;min-height:40px}
+.nav a:hover,.nav button:hover{background:rgba(255,255,255,.1)}
+.nav .acc{background:var(--s);color:var(--navy)}
+.nav .hide-s{display:none}
+@media(max-width:719px){.nav{flex-wrap:nowrap;gap:0}.nav a,.nav button{padding:8px 8px}.logo{font-size:21px}}
+@media(min-width:720px){.nav .hide-s{display:inline-block}}
+.tm{background:#fff3d6;color:#7a4b00;text-align:center;font-size:13px;font-weight:600;padding:6px 12px}
+</style>
+<header class="hd"><div class="in"><a class="logo" href="#/" aria-label="SkillPakka home">Skill<span class="pk">Pakka ✓</span></a><nav class="nav" id="nav"></nav></div></header>
+<div id="tm"></div>
+<main id="app" aria-live="polite"></main>
+<style>
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+.btn{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;padding:10px 20px;border-radius:14px;border:2px solid transparent;font-weight:700;font-size:17px;cursor:pointer;text-decoration:none;text-align:center;line-height:1.2}
+.btn small{font-weight:500;font-size:12px;opacity:.85}
+.b-g{background:var(--g);color:#fff}.b-s{background:var(--s);color:var(--navy)}.b-l{background:var(--card);color:var(--ink);border-color:var(--line)}.b-bad{background:var(--bad);color:#fff}
+.btn:disabled{opacity:.55;cursor:default}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible,button:focus-visible{outline:3px solid var(--s);outline-offset:2px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:18px}
+.note{font-size:14px;color:var(--mut)}
+.err{color:var(--bad);font-weight:600;font-size:14px}
+.ok{color:var(--g);font-weight:700}
+label{display:block;font-size:14px;font-weight:600;margin:0 0 4px}
+input,select,textarea{width:100%;font-size:16px;padding:12px 13px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);min-height:48px}
+.f2{display:grid;gap:12px}
+@media(min-width:640px){.f2{grid-template-columns:1fr 1fr}}
+.stack{display:flex;flex-direction:column;gap:14px}
+.pg{max-width:720px;margin:0 auto;padding:24px 16px 48px;display:flex;flex-direction:column;gap:16px}
+.pg h1{font-size:clamp(32px,7vw,44px)}
+.pg h2{font-size:26px}
+.tag{display:inline-block;font-size:13px;font-weight:700;border-radius:999px;padding:4px 12px;background:var(--g2);color:var(--g)}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) minmax(80px,40%) 36px;gap:10px;align-items:center;font-size:14px}
+.bar .t{height:10px;background:var(--line);border-radius:5px;overflow:hidden}.bar .t i{display:block;height:100%;background:var(--g)}
+.bar b{text-align:right}
+.ph{display:flex;align-items:center;gap:0;border:2px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}
+.ph span{padding:0 12px;font-weight:700;color:var(--mut)}.ph input{border:0;border-radius:0}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:14px;font-weight:500}.chk input{width:22px;min-height:22px;flex:none;margin-top:2px}
+.list{display:flex;flex-direction:column;gap:10px}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;background:var(--line)}
+.pill.g{background:var(--g2);color:var(--g)}.pill.s{background:#fff3d6;color:#7a4b00}.pill.r{background:#fde8e6;color:var(--bad)}
+.ft{background:var(--navy);color:#c9d3df;margin-top:40px}
+.ft .in{max-width:1180px;margin:0 auto;padding:28px 16px;display:flex;flex-wrap:wrap;gap:18px 28px;font-size:14px}
+.ft a{color:#fff;text-decoration:none}.ft b{color:#fff}
+</style>
+
+<style>
+.hero{background:var(--g);color:#fff}
+.hero .in{max-width:1180px;margin:0 auto;padding:32px 16px 36px;display:grid;gap:26px;align-items:center}
+@media(min-width:900px){.hero .in{grid-template-columns:1.05fr .95fr;padding:56px 16px}}
+.hero h1{font-size:clamp(40px,9vw,64px);color:#fff}
+.hero .hi{font-family:'Baloo 2',sans-serif;font-size:24px;color:#ffd98a;margin:6px 0 0;font-weight:700}
+.hero p.lead{font-size:18px;max-width:34em;color:#e6f4ec}
+.hero .cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.hero .trust{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:14px;font-size:14px;color:#cfe9dc}
+.cert{background:#fffdf7;color:#13233a;border-radius:20px;padding:22px;box-shadow:0 18px 40px rgba(0,0,0,.25);border:6px double #d9b25f;position:relative;max-width:460px;justify-self:center;width:100%}
+.cert .brand{font-family:'Baloo 2',sans-serif;font-size:20px;font-weight:800}.cert .brand span{background:var(--s);border-radius:6px;padding:0 6px}
+.cert .ttl,.cert .brand{padding-right:96px}
+@media(max-width:500px){.stamp{width:68px;height:68px;font-size:12px;right:12px;top:12px}.cert .ttl,.cert .brand{padding-right:72px}.cert .ttl{font-size:24px}}
+.cert .ttl{line-height:1.1;font-family:'Baloo 2',sans-serif;font-size:28px;font-weight:800;margin:6px 0 0;color:var(--g)}
+.cert .nm{font-size:20px;font-weight:700}
+.cert .sc{display:flex;align-items:baseline;gap:6px;font-family:'Baloo 2',sans-serif}.cert .sc b{font-size:56px;line-height:1;color:var(--g)}.cert .sc span{font-size:18px;color:#5b6676}
+.stamp{position:absolute;right:18px;top:18px;width:86px;height:86px;border-radius:50%;border:3px solid var(--bad);color:var(--bad);display:flex;align-items:center;justify-content:center;text-align:center;font-family:'Baloo 2',sans-serif;font-weight:800;font-size:15px;line-height:1.05;transform:rotate(-12deg);opacity:.85}
+.cert .bar{color:#13233a}.cert .bar .t{background:#ece4d2}
+.cert .meta{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:#5b6676;margin-top:10px;flex-wrap:wrap}
+.sec{max-width:1180px;margin:0 auto;padding:40px 16px 0}
+.sec h2{font-size:clamp(28px,5vw,40px)}
+.steps{display:grid;gap:14px;margin-top:18px}
+@media(min-width:800px){.steps{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.step{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:6px}
+.step .n{width:40px;height:40px;border-radius:50%;background:var(--s);color:var(--navy);font-family:'Baloo 2',sans-serif;font-weight:800;font-size:22px;display:flex;align-items:center;justify-content:center}
+.step h3{font-size:22px}
+.roles{display:grid;gap:14px;margin-top:18px}
+@media(min-width:800px){.roles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.role{border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:8px;border:2px solid var(--line);background:var(--card)}
+.role.live{background:var(--navy);color:#fff;border-color:var(--navy)}
+.role .ic{font-size:40px;line-height:1}
+.role h3{font-size:26px}
+.role.live p{color:#c9d3df}
+.emp{display:grid;gap:18px;margin-top:18px;background:var(--navy);color:#fff;border-radius:22px;padding:24px}
+@media(min-width:860px){.emp{grid-template-columns:1.2fr .8fr;align-items:center;padding:32px}}
+.emp p{color:#c9d3df}
+.anon{background:#fff;color:#13233a;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.faq details{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 16px}
+.faq summary{font-weight:700;cursor:pointer;min-height:28px}
+.faq{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+</style>
+
+<style>
+.res{display:grid;gap:12px}
+@media(min-width:800px){.res{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.rc{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.rc .top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.rc .big{font-family:'Baloo 2',sans-serif;font-size:36px;font-weight:800;color:var(--g);line-height:1}
+.filters{display:grid;gap:10px}
+@media(min-width:720px){.filters{grid-template-columns:repeat(4,minmax(0,1fr));align-items:end}}
+.adm table{width:100%;border-collapse:collapse;font-size:14px}.adm td,.adm th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.scroll{overflow-x:auto}
+.legal h2{font-size:22px;margin-top:10px}.legal p,.legal li{color:var(--ink)}
+.qr{background:#fff;padding:8px;border-radius:10px;width:max-content}
+@media print{.hd,.ft,#tm,.noprint{display:none!important}body{background:#fff}.cert{box-shadow:none;max-width:none}.pg{padding:0}}
+</style>
+
+<footer class="ft"><div class="in"><div><b>SkillPakka</b><br><span id="ftop"></span></div><div><a href="#/terms">Terms</a> · <a href="#/privacy">Privacy</a> · <a href="#/refund">Refund policy</a> · <a href="#/contact">Contact</a></div><div id="fcont"></div></div></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+{
+/* ---------- settings ---------- */
+const SUPA = { url: 'https://hcmapckmnwwhaihpkmhu.supabase.co', key: 'sb_publishable_BOQ27e-JRaIfJG5nKNOr8g_GZDTZXFI' };
+const BIZ = { brand: 'SkillPakka', operator: '', address: 'Tinsukia, Assam 786125, India', email: '', phone: '' }; // operator, email and phone are filled in before payments go live
+const FN = SUPA.url + '/functions/v1/skillpakka';
+const STATES = ['Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chhattisgarh', 'Delhi', 'Goa', 'Gujarat', 'Haryana', 'Himachal Pradesh', 'Jammu & Kashmir', 'Jharkhand', 'Karnataka', 'Kerala', 'Madhya Pradesh', 'Maharashtra', 'Manipur', 'Meghalaya', 'Mizoram', 'Nagaland', 'Odisha', 'Punjab', 'Rajasthan', 'Sikkim', 'Tamil Nadu', 'Telangana', 'Tripura', 'Uttar Pradesh', 'Uttarakhand', 'West Bengal', 'Other union territory'];
+const SKILLS = { reading: ['Reading customers', 'ग्राहक को समझना'], needs: ['Finding needs', 'ज़रूरत पहचानना'], honesty: ['Honest selling', 'ईमानदारी से बेचना'], pricing: ['Price and closing', 'दाम और सौदा पक्का करना'], stock: ['Stock protection', 'स्टॉक की हिफ़ाज़त'] };
+
+const sb = window.supabase ? window.supabase.createClient(SUPA.url, SUPA.key) : null;
+const $app = document.getElementById('app');
+const store = { get: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
+const S = { lang: store.get('sp-lang') || ((navigator.language || '').startsWith('hi') ? 'hi' : 'en'), session: null, me: null, cfg: null, busy: false, msg: '', err: '', otp: { step: 'phone', phone: '' }, search: { state: '', city: '', min: '0' }, results: null, admin: null, cert: null };
+const T = (en, hi) => (S.lang === 'hi' && hi ? hi : en);
+const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const rupee = (n) => '₹' + Number(n || 0).toLocaleString('en-IN');
+const fmtDate = (d) => { try { return new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }); } catch (e) { return ''; } };
+const route = () => (location.hash || '#/').replace(/^#\/?/, '').split('/');
+const go = (h) => { if (location.hash === h) render(); else location.hash = h; };
+
+async function call(action, body) {
+  const headers = { apikey: SUPA.key, 'Content-Type': 'application/json' };
+  if (S.session) headers.Authorization = 'Bearer ' + S.session.access_token;
+  try {
+    const r = await fetch(FN, { method: 'POST', headers, body: JSON.stringify(Object.assign({ action }, body || {})) });
+    return await r.json();
+  } catch (e) { return { error: 'network' }; }
+}
+const ERR = {
+  network: ['No internet connection. Please try again.', 'इंटरनेट कनेक्शन नहीं है। फिर से कोशिश करें।'],
+  signin: ['Please sign in again.', 'कृपया फिर से साइन इन करें।'],
+  payments_not_ready: ['Payments are opening soon. Please check back shortly.', 'पेमेंट जल्द शुरू होगा। थोड़ी देर बाद देखें।'],
+  missing_fields: ['Please fill in all the required fields.', 'कृपया सभी ज़रूरी जानकारी भरें।'],
+  consent: ['Please tick the consent box to continue.', 'आगे बढ़ने के लिए सहमति पर टिक करें।'],
+  employer_not_approved: ['Your business is being verified. You can search once it is approved.', 'आपके बिज़नेस की जाँच हो रही है।'],
+  not_paid: ['We could not confirm your payment yet. If money was deducted, wait a minute and tap "I already paid".', 'पेमेंट की पुष्टि नहीं हुई। पैसे कटे हों तो एक मिनट बाद "मैंने पेमेंट कर दिया" दबाएँ।'],
+  not_found: ['Not found. Please check the ID.', 'नहीं मिला। कृपया ID जाँचें।'],
+  not_admin: ['This page is only for the SkillPakka owner.', ''],
+  bad_utr: ['Enter the 12-digit UTR / UPI reference number from your payment.', 'पेमेंट का 12 अंकों का UTR / UPI रेफ़रेंस नंबर डालें।'],
+  utr_used: ['This UTR number has already been submitted.', 'यह UTR नंबर पहले ही जमा हो चुका है।'],
+  retest_wait: ['You can take the test again 30 days after your last one.', 'पिछले टेस्ट के 30 दिन बाद दोबारा दे सकते हैं।'],
+  profile_first: ['Please fill in your details first.', 'पहले अपनी जानकारी भरें।'],
+};
+const errText = (e) => ERR[e] ? T(ERR[e][0], ERR[e][1]) : T('Something went wrong. Please try again.', 'कुछ गड़बड़ हुई। फिर से कोशिश करें।') + (e ? ' (' + e + ')' : '');
+
+async function loadMe(force) {
+  if (!S.session) { S.me = null; return null; }
+  if (S.me && !force) return S.me;
+  const j = await call('me');
+  if (j.error === 'signin') { S.session = null; S.me = null; return null; }
+  S.me = j.error ? null : j;
+  return S.me;
+}
+
+/* ---------- header ---------- */
+function nav() {
+  const r = route()[0];
+  const lang = '<button data-a="lang" aria-label="' + (S.lang === 'hi' ? 'Switch to English' : 'हिंदी में देखें') + '">' + (S.lang === 'hi' ? 'EN' : 'हिं') + '</button>';
+  document.getElementById('nav').innerHTML =
+    '<a class="hide-s" href="#/get">' + T('Get certified', 'सर्टिफ़िकेट पाएँ') + '</a>' +
+    '<a class="hide-s" href="#/employer">' + T('For employers', 'नियोक्ताओं के लिए') + '</a>' +
+    '<a href="#/verify">' + T('Verify', 'जाँचें') + '</a>' + lang +
+    (S.session ? '<a class="acc" href="#/' + (S.me && S.me.employer && !S.me.candidate ? 'employer' : 'me') + '">' + T('My account', 'मेरा खाता') + '</a>' : '<a class="acc" href="#/login">' + T('Sign in', 'साइन इन') + '</a>');
+  document.getElementById('ftop').innerHTML = esc(T('Prove your skill. Get hired.', 'हुनर दिखाओ, काम पाओ।')) + '<br>' + esc(BIZ.address);
+  document.getElementById('fcont').innerHTML = BIZ.email || BIZ.phone ? esc([BIZ.email, BIZ.phone].filter(Boolean).join(' · ')) : '';
+  const tm = document.getElementById('tm');
+  tm.innerHTML = S.cfg && S.cfg.test_mode ? '<div class="tm">' + esc(T('Test mode: payments are simulated and no real money is charged.', 'टेस्ट मोड: असली पैसे नहीं कटेंगे।')) + '</div>' : '';
+}
+
+/* ---------- home ---------- */
+const sampleCert = () => '<div class="cert" aria-label="Sample certificate"><div class="stamp">PAKKA<br>✓<br>VERIFIED</div><div class="brand">Skill<span>Pakka</span></div><div class="ttl">' + T('Certified Salesman', 'प्रमाणित सेल्समैन') + '</div><div class="nm">Ravi Kumar · Tinsukia</div>' +
+  '<div class="sc"><b>82</b><span>/100 · ' + T('Excellent', 'बहुत बढ़िया') + '</span></div>' +
+  '<div class="stack" style="gap:6px;margin-top:8px">' + [['reading', 80], ['needs', 86], ['honesty', 100], ['pricing', 74], ['stock', 100]].map(([k, v]) => bar(k, v)).join('') + '</div>' +
+  '<div class="meta"><span>ID SP-7K3Q9XAB</span><span>' + T('Sample certificate', 'नमूना सर्टिफ़िकेट') + '</span></div></div>';
+const bar = (k, v) => '<div class="bar"><span>' + esc(T(SKILLS[k][0], SKILLS[k][1])) + '</span><div class="t"><i style="width:' + v + '%"></i></div><b>' + v + '</b></div>';
+function vHome() {
+  return '<section class="hero"><div class="in"><div>' +
+    '<span class="tag" style="background:rgba(255,255,255,.15);color:#fff">' + T('Skill-based hiring for frontline jobs', 'काम आधारित भर्ती') + '</span>' +
+    '<h1 style="margin-top:12px">' + T('Prove your skill.<br>Get hired.', 'हुनर दिखाओ।<br>काम पाओ।') + '</h1>' +
+    (S.lang === 'hi' ? '' : '<p class="hi">Hunar dikhao, kaam pao.</p>') +
+    '<p class="lead">' + T('No CV needed. Take a short real-work test on your phone, get a score out of 100, and show employers a certificate they can verify in seconds.', 'CV की ज़रूरत नहीं। फ़ोन पर असली काम जैसा छोटा टेस्ट दो, 100 में से स्कोर पाओ, और ऐसा सर्टिफ़िकेट दिखाओ जिसे कोई भी जाँच सके।') + '</p>' +
+    '<div class="cta"><a class="btn b-s" href="#/get">' + T('Take the salesman test', 'सेल्समैन टेस्ट दें') + '<small>₹99 · ' + T('test + certificate', 'टेस्ट + सर्टिफ़िकेट') + '</small></a><a class="btn b-l" href="test.html#demo" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.5)">' + T('Try a free demo', 'फ़्री डेमो खेलें') + '<small>' + T('3 customers, 2 minutes', '3 ग्राहक, 2 मिनट') + '</small></a></div>' +
+    '<div class="trust"><span>✓ ' + T('Pay by any UPI app', 'किसी भी UPI ऐप से पेमेंट') + '</span><span>✓ ' + T('Hindi, Hinglish or English', 'हिंदी, हिंग्लिश या अंग्रेज़ी') + '</span><span>✓ ' + T('Your number stays private', 'आपका नंबर सुरक्षित') + '</span></div>' +
+    '</div>' + sampleCert() + '</div></section>' +
+
+    '<section class="sec"><h2>' + T('How it works', 'कैसे काम करता है') + '</h2><div class="steps">' +
+    '<div class="step"><div class="n">1</div><h3>' + T('Sign up in a minute', 'एक मिनट में जुड़ें') + '</h3><p class="note">' + T('A few basic details: city, expected salary, languages. No CV.', 'बस थोड़ी जानकारी: शहर, अपेक्षित वेतन, भाषाएँ। CV नहीं।') + '</p></div>' +
+    '<div class="step"><div class="n">2</div><h3>' + T('Do the real work', 'असली काम करके दिखाओ') + '</h3><p class="note">' + T('Serve 10 customers at a shop counter: understand them, pitch honestly, set the price, close the sale.', 'दुकान पर 10 ग्राहकों को संभालो: समझो, ईमानदारी से बताओ, दाम तय करो, सौदा पक्का करो।') + '</p></div>' +
+    '<div class="step"><div class="n">3</div><h3>' + T('Get your certificate', 'सर्टिफ़िकेट पाओ') + '</h3><p class="note">' + T('Score out of 100 in five skills, with an ID and QR code. Share it on WhatsApp. Employers looking for staff can find you.', '5 हुनर में 100 में से स्कोर, ID और QR कोड के साथ। WhatsApp पर भेजो। नौकरी देने वाले आपको ढूँढ सकते हैं।') + '</p></div></div></section>' +
+
+    '<section class="sec"><h2>' + T('Jobs we test', 'किन कामों का टेस्ट') + '</h2><div class="roles">' +
+    '<div class="role live"><div class="ic">🛒</div><span class="pill g" style="align-self:flex-start">' + T('Live now', 'अभी उपलब्ध') + '</span><h3>' + T('Salesman', 'सेल्समैन') + '</h3><p>' + T('Shop counter, showroom and dealer sales. Reading customers, pitching, pricing and protecting stock.', 'दुकान, शोरूम और डीलर बिक्री। ग्राहक समझना, बताना, दाम और स्टॉक संभालना।') + '</p><a class="btn b-s" href="#/get">' + T('Take the test · ₹99', 'टेस्ट दें · ₹99') + '</a></div>' +
+    '<div class="role"><div class="ic">📦</div><span class="pill s" style="align-self:flex-start">' + T('Coming soon', 'जल्द आ रहा है') + '</span><h3>' + T('Godown stock keeper', 'गोदाम स्टॉक कीपर') + '</h3><p class="note">' + T('Checking goods against the challan, counting bundles, bags and pieces, dispatch and stock registers.', 'चालान से माल मिलाना, बंडल-बोरी-पीस गिनना, डिस्पैच और स्टॉक रजिस्टर।') + '</p></div>' +
+    '<div class="role"><div class="ic">📞</div><span class="pill s" style="align-self:flex-start">' + T('Coming soon', 'जल्द आ रहा है') + '</span><h3>' + T('Telecaller', 'टेलीकॉलर') + '</h3><p class="note">' + T('Real calls with real-sounding customers: greeting, handling objections and closing politely.', 'असली जैसे कॉल: अभिवादन, आपत्तियाँ संभालना और विनम्रता से बात पूरी करना।') + '</p></div></div></section>' +
+
+    '<section class="sec"><div class="emp"><div class="stack"><span class="tag" style="background:rgba(255,255,255,.12);color:#ffd98a;align-self:flex-start">' + T('For employers', 'नियोक्ताओं के लिए') + '</span><h2 style="color:#fff">' + T('Hire people who have already shown they can do the job', 'ऐसे लोग रखें जो काम करके दिखा चुके हैं') + '</h2><p>' + T('Search tested candidates by city and score, see exactly where they are strong, and request their contact. Every certificate can be verified with its ID.', 'शहर और स्कोर से जाँचे हुए उम्मीदवार ढूँढें, उनकी ताक़त देखें, और संपर्क माँगें। हर सर्टिफ़िकेट ID से जाँचा जा सकता है।') + '</p><div class="row" style="justify-content:flex-start"><a class="btn b-s" href="#/employer">' + T('Register your business', 'बिज़नेस रजिस्टर करें') + '<small>' + T('free during launch', 'लॉन्च के दौरान फ़्री') + '</small></a><a class="btn b-l" href="#/verify">' + T('Verify a certificate', 'सर्टिफ़िकेट जाँचें') + '</a></div></div>' +
+    '<div class="anon"><div class="row"><b>C-4F2A91 · Tinsukia, Assam</b><span class="pill g">82 · ' + T('Excellent', 'बहुत बढ़िया') + '</span></div>' + [['reading', 80], ['needs', 86], ['honesty', 100]].map(([k, v]) => bar(k, v)).join('') + '<div class="note" style="color:#5b6676">' + T('Expects ₹12,000 · Hindi, Assamese · Available now', 'अपेक्षित ₹12,000 · हिंदी, असमिया · अभी उपलब्ध') + '</div><span class="pill" style="align-self:flex-start">' + T('Sample', 'नमूना') + '</span></div></div></section>' +
+
+    '<section class="sec"><h2>' + T('Questions', 'सवाल') + '</h2><div class="faq">' +
+    faq(T('Does SkillPakka promise me a job?', 'क्या SkillPakka नौकरी की गारंटी देता है?'), T('No. SkillPakka gives you a skill test and a certificate. Employers on SkillPakka can find you and contact you, but we never promise a job, and nobody from SkillPakka will ask you for more money for a job.', 'नहीं। SkillPakka टेस्ट और सर्टिफ़िकेट देता है। नियोक्ता आपको ढूँढ कर संपर्क कर सकते हैं, पर हम नौकरी का वादा नहीं करते, और नौकरी के नाम पर कोई और पैसा नहीं माँगेगा।')) +
+    faq(T('What does the ₹99 cover?', '₹99 में क्या मिलता है?'), T('One full test attempt and your certificate, which stays online for employers to verify. Your UPI app keeps the payment receipt.', 'एक पूरा टेस्ट और आपका सर्टिफ़िकेट, जिसे नियोक्ता ऑनलाइन जाँच सकते हैं।')) +
+    faq(T('Who can see my phone number?', 'मेरा नंबर कौन देख सकता है?'), T('Only verified businesses that you have allowed to contact you, after SkillPakka approves their request. You can hide your profile or delete your account any time.', 'सिर्फ़ जाँचे हुए बिज़नेस, आपकी सहमति और हमारी मंज़ूरी के बाद। आप कभी भी प्रोफ़ाइल छिपा या अकाउंट मिटा सकते हैं।')) +
+    faq(T('Can I take the test again?', 'क्या दोबारा टेस्ट दे सकते हैं?'), T('Yes, after 30 days, with a new ₹99 attempt. Employers see your best score with its date.', 'हाँ, 30 दिन बाद, ₹99 देकर। नियोक्ता आपका सबसे अच्छा स्कोर तारीख़ के साथ देखते हैं।')) +
+    faq(T('My internet stopped during the test. What now?', 'टेस्ट के बीच इंटरनेट बंद हो गया?'), T('Open the test again from your account. You can restart up to 2 times with the same customers.', 'अपने खाते से टेस्ट फिर खोलें। आप 2 बार तक दोबारा शुरू कर सकते हैं।')) +
+    '</div></section>';
+}
+const faq = (q, a) => '<details><summary>' + esc(q) + '</summary><p>' + esc(a) + '</p></details>';
+
+/* ---------- sign in ---------- */
+function vLogin(next) {
+  const o = S.otp;
+  return '<div class="pg"><h1>' + T('Sign in with your email', 'ईमेल से साइन इन') + '</h1><p class="note">' + T('We email you a sign-in link. No password needed.', 'हम ईमेल पर साइन-इन लिंक भेजेंगे। पासवर्ड की ज़रूरत नहीं।') + '</p>' +
+    '<div class="card stack">' + (o.step === 'phone'
+      ? '<div><label for="ph">' + T('Email address', 'ईमेल पता') + '</label><input id="ph" type="email" inputmode="email" autocomplete="email" maxlength="120" placeholder="you@gmail.com" value="' + esc(o.phone) + '"></div><button class="btn b-g" data-a="sendotp"' + (S.busy ? ' disabled' : '') + '>' + (S.busy ? T('Sending…', 'भेज रहे हैं…') : T('Email me a sign-in link', 'साइन-इन लिंक भेजें')) + '</button>'
+      : '<p style="font-size:18px">📧 ' + T('We sent a sign-in link to', 'साइन-इन लिंक भेजा गया') + ' <b>' + esc(o.phone) + '</b>.</p><p>' + T('Open that email on this phone or computer and tap the link. You will come back here signed in. Check spam if you do not see it.', 'उसी फ़ोन/कंप्यूटर पर ईमेल खोलें और लिंक दबाएँ। आप साइन इन होकर यहीं लौट आएँगे। न दिखे तो स्पैम देखें।') + '</p><div class="row" style="justify-content:flex-start"><button class="btn b-l" data-a="otpback">' + T('Change email', 'ईमेल बदलें') + '</button><button class="btn b-l" data-a="sendotp2"' + (S.busy ? ' disabled' : '') + '>' + T('Send again', 'फिर भेजें') + '</button></div>') +
+    (S.err ? '<div class="err" role="alert">' + esc(S.err) + '</div>' : '') + '</div>' +
+    '<p class="note">' + T('By signing in you agree to our', 'साइन इन करके आप सहमत हैं हमारी') + ' <a href="#/terms">' + T('Terms', 'शर्तों') + '</a> ' + T('and', 'और') + ' <a href="#/privacy">' + T('Privacy policy', 'प्राइवेसी नीति') + '</a>.</p></div>';
+}
+async function sendOtp(again) {
+  const ph = again ? S.otp.phone : (document.getElementById('ph').value || '').trim().toLowerCase();
+  S.otp.phone = ph; S.err = '';
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(ph)) { S.err = T('Enter a valid email address.', 'सही ईमेल पता डालें।'); return render(); }
+  S.busy = true; render();
+  const { error } = await sb.auth.signInWithOtp({ email: ph, options: { shouldCreateUser: true, emailRedirectTo: location.origin + location.pathname } });
+  S.busy = false;
+  if (error) S.err = T('Could not send the code: ', 'कोड नहीं भेजा जा सका: ') + error.message; else S.otp.step = 'code';
+  render();
+}
+async function verifyOtp() {
+  const code = (document.getElementById('otp').value || '').replace(/\D/g, '');
+  S.err = '';
+  if (code.length < 6) { S.err = T('Enter the code from the email.', 'ईमेल वाला कोड डालें।'); return render(); }
+  S.busy = true; render();
+  const { data, error } = await sb.auth.verifyOtp({ email: S.otp.phone, token: code, type: 'email' });
+  S.busy = false;
+  if (error || !data.session) { S.err = T('That code did not work. Check it or send a new one.', 'कोड सही नहीं है। जाँचें या नया कोड भेजें।'); return render(); }
+  S.session = data.session; S.otp = { step: 'phone', phone: '' };
+  await loadMe(true);
+  const next = store.get('sp-next') || '#/me'; store.set('sp-next', '');
+  go(next);
+}
+function needLogin(next) { store.set('sp-next', next); return vLogin(); }
+
+/* ---------- candidate ---------- */
+function profileForm(c, forEmployerSide) {
+  c = c || {};
+  return '<div class="card stack"><h2>' + T('Your details', 'आपकी जानकारी') + '</h2><p class="note">' + T('No CV needed. Employers see your city, salary, languages and scores. Your name and number are shared only with businesses you are matched with.', 'CV नहीं चाहिए। नियोक्ता आपका शहर, वेतन, भाषा और स्कोर देखते हैं। नाम और नंबर सिर्फ़ मंज़ूर बिज़नेस को दिखता है।') + '</p>' +
+    '<div class="f2"><div><label for="p_name">' + T('Full name *', 'पूरा नाम *') + '</label><input id="p_name" maxlength="60" autocomplete="name" value="' + esc(c.name) + '"></div>' +
+    '<div><label for="p_city">' + T('City or town *', 'शहर या कस्बा *') + '</label><input id="p_city" maxlength="60" value="' + esc(c.city) + '"></div>' +
+    '<div><label for="p_state">' + T('State *', 'राज्य *') + '</label><select id="p_state"><option value="">' + T('Choose', 'चुनें') + '</option>' + STATES.map((s) => '<option' + (s === c.state ? ' selected' : '') + '>' + esc(s) + '</option>').join('') + '</select></div>' +
+    '<div><label for="p_sal">' + T('Expected monthly salary (₹)', 'अपेक्षित मासिक वेतन (₹)') + '</label><input id="p_sal" inputmode="numeric" maxlength="6" value="' + esc(c.expected_salary == null ? '' : c.expected_salary) + '" placeholder="12000"></div>' +
+    '<div><label for="p_lang">' + T('Languages you speak', 'कौन सी भाषाएँ बोलते हैं') + '</label><input id="p_lang" maxlength="120" value="' + esc(c.languages) + '" placeholder="Hindi, Assamese, English"></div>' +
+    '<div><label for="p_exp">' + T('Years of work experience', 'कितने साल का अनुभव') + '</label><input id="p_exp" inputmode="numeric" maxlength="2" value="' + esc(c.experience_years == null ? '' : c.experience_years) + '" placeholder="0"></div>' +
+    '<div><label for="p_av">' + T('Available from', 'कब से काम शुरू कर सकते हैं') + '</label><input id="p_av" type="date" value="' + esc(c.available_from || '') + '"></div></div>' +
+    '<label class="chk"><input type="checkbox" id="p_vis"' + (c.visible === false ? '' : ' checked') + '> ' + T('Let verified employers find my profile and request my contact.', 'जाँचे हुए नियोक्ता मेरी प्रोफ़ाइल देख सकें और संपर्क माँग सकें।') + '</label>' +
+    '<label class="chk"><input type="checkbox" id="p_ok"' + (c.consent_at ? ' checked' : '') + '> ' + T('I agree to the Terms and Privacy policy. I understand SkillPakka does not promise a job.', 'मैं शर्तों और प्राइवेसी नीति से सहमत हूँ। मैं समझता/समझती हूँ कि SkillPakka नौकरी का वादा नहीं करता।') + '</label>' +
+    (S.err ? '<div class="err" role="alert">' + esc(S.err) + '</div>' : '') +
+    '<button class="btn b-g" data-a="savecand"' + (S.busy ? ' disabled' : '') + '>' + T('Save and continue', 'सेव करें और आगे बढ़ें') + '</button></div>';
+}
+async function saveCand() {
+  const v = (id) => (document.getElementById(id) || {}).value || '';
+  const p = { name: v('p_name'), city: v('p_city'), state: v('p_state'), expected_salary: v('p_sal').replace(/\D/g, '') || null, languages: v('p_lang'), experience_years: v('p_exp').replace(/\D/g, '') || null, available_from: v('p_av') || null, visible: document.getElementById('p_vis').checked, consent: document.getElementById('p_ok').checked, role: 'salesman' };
+  S.err = '';
+  if (!p.consent) { S.err = errText('consent'); return render(); }
+  if (p.name.trim().length < 2 || p.city.trim().length < 2 || !p.state) { S.err = errText('missing_fields'); return render(); }
+  S.busy = true; render();
+  const j = await call('save_candidate', { profile: p });
+  S.busy = false;
+  if (j.error) { S.err = errText(j.error); return render(); }
+  await loadMe(true); S.editing = false;
+  go(route()[0] === 'get' ? '#/get' : '#/me');
+}
+function lastDone(me) { return (me.attempts || []).find((t) => t.status === 'done'); }
+function openAttempt(me) { return (me.attempts || []).find((t) => t.status === 'paid' || t.status === 'started'); }
+function vGet() {
+  if (!S.session) return needLogin('#/get');
+  const me = S.me;
+  if (!me) return loading();
+  if (!me.candidate || S.editing) return '<div class="pg"><span class="tag">' + T('Step 1 of 3', 'चरण 1 / 3') + '</span><h1>' + T('Tell us about yourself', 'अपने बारे में बताइए') + '</h1>' + profileForm(me.candidate) + '</div>';
+  const open = openAttempt(me), done = lastDone(me);
+  const days = done ? Math.floor((Date.now() - new Date(done.finished_at)) / 864e5) : 99;
+  if (open) return '<div class="pg"><span class="tag">' + T('Step 3 of 3', 'चरण 3 / 3') + '</span><h1>' + T('Your test is ready', 'आपका टेस्ट तैयार है') + '</h1><div class="card stack"><p>' + T('Find a quiet place, turn sound on, and keep 15 minutes free. Do not refresh during the test.', 'शांत जगह, आवाज़ चालू और 15 मिनट का समय रखें। टेस्ट के बीच पेज रिफ़्रेश न करें।') + '</p><a class="btn b-g" href="test.html#exam=' + esc(open.id) + '">' + (open.status === 'started' ? T('Continue my test', 'टेस्ट जारी रखें') : T('Start my test', 'टेस्ट शुरू करें')) + '</a></div></div>';
+  if (done && days < 30) return '<div class="pg"><h1>' + T('You are certified', 'आप प्रमाणित हैं') + '</h1><div class="card stack"><p>' + T('Your latest score is', 'आपका ताज़ा स्कोर') + ' <b>' + done.score + '/100 (' + esc(done.level) + ')</b>. ' + T('You can take the test again after', 'दोबारा टेस्ट दे सकते हैं') + ' ' + (30 - days) + ' ' + T('more days.', 'दिन बाद।') + '</p><a class="btn b-g" href="#/c/' + esc(done.cert_id) + '">' + T('View my certificate', 'मेरा सर्टिफ़िकेट देखें') + '</a></div></div>';
+  const ready = S.cfg && S.cfg.payments;
+  return '<div class="pg"><span class="tag">' + T('Step 2 of 3', 'चरण 2 / 3') + '</span><h1>' + T('Salesman skill test', 'सेल्समैन स्किल टेस्ट') + '</h1>' +
+    '<div class="card stack"><div class="row"><div><b style="font-size:20px">' + T('Test + certificate', 'टेस्ट + सर्टिफ़िकेट') + '</b><div class="note">' + T('10 customers · about 15 minutes · one attempt', '10 ग्राहक · लगभग 15 मिनट · एक प्रयास') + '</div></div><b style="font-family:\'Baloo 2\',sans-serif;font-size:40px;color:var(--g)">₹99</b></div>' +
+    '<ul style="margin:0;padding-left:20px"><li>' + T('Score out of 100 in five skills', '5 हुनर में 100 में से स्कोर') + '</li><li>' + T('Certificate with ID and QR code, shareable on WhatsApp', 'ID और QR कोड वाला सर्टिफ़िकेट, WhatsApp पर भेजें') + '</li><li>' + T('Employers can find your profile', 'नियोक्ता आपकी प्रोफ़ाइल देख सकते हैं') + '</li></ul>' +
+    '<p class="note">' + T('SkillPakka does not promise a job. If the test fails to open after payment, contact us for a refund.', 'SkillPakka नौकरी का वादा नहीं करता। पेमेंट के बाद टेस्ट न खुले तो रिफ़ंड के लिए संपर्क करें।') + '</p>' +
+    (S.err ? '<div class="err" role="alert">' + esc(S.err) + '</div>' : '') +
+    (S.cfg && S.cfg.razorpay ? '<button class="btn b-s" data-a="pay"' + (S.busy ? ' disabled' : '') + '>' + (S.busy ? T('Opening payment…', 'पेमेंट खुल रहा है…') : T('Pay ₹99 and start', '₹99 दें और शुरू करें')) + '<small>UPI · ' + T('cards', 'कार्ड') + ' · ' + T('net banking', 'नेट बैंकिंग') + '</small></button>' +
+      (store.get('sp-order') ? '<button class="btn b-l" data-a="recover">' + T('I already paid', 'मैंने पेमेंट कर दिया') + '</button>' : '')
+    : S.cfg && S.cfg.upi ? upiBox(me) : '<button class="btn b-s" disabled>' + T('Payments open soon', 'पेमेंट जल्द शुरू होगा') + '</button>') +
+    '<a class="btn b-l" href="test.html#demo">' + T('Try the free demo first', 'पहले फ़्री डेमो खेलें') + '</a></div>' +
+    '<p class="note">' + T('Signed in as', 'साइन इन') + ' ' + esc(contactOf(me.phone)) + ' · <button class="btn b-l" style="min-height:32px;padding:2px 10px;font-size:13px" data-a="editprof">' + T('Edit my details', 'जानकारी बदलें') + '</button></p></div>';
+}
+function upiLink(u) { return 'upi://pay?pa=' + encodeURIComponent(u.id) + '&pn=' + encodeURIComponent(u.name) + '&am=' + (S.cfg.price / 100).toFixed(2) + '&cu=INR&tn=' + encodeURIComponent('SkillPakka test'); }
+function upiBox(me) {
+  const u = S.cfg.upi, p = me.upi_payment;
+  if (p && p.status === 'created') return '<div class="card stack" style="border-color:var(--s)"><b style="font-size:18px">⏳ ' + T('Payment received for checking', 'पेमेंट जाँच के लिए मिला') + '</b><p>UTR <b>' + esc(p.utr) + '</b>. ' + T('We check UPI payments by hand, usually within a few hours (9 am to 9 pm). Your test unlocks here as soon as it is approved.', 'हम UPI पेमेंट हाथ से जाँचते हैं, आमतौर पर कुछ घंटों में (सुबह 9 से रात 9)। मंज़ूरी मिलते ही टेस्ट यहीं खुल जाएगा।') + '</p><button class="btn b-l" data-a="refresh">' + T('Check again', 'फिर से देखें') + '</button></div>';
+  setTimeout(() => { const q = document.getElementById('upiqr'); if (q && window.QRCode && !q.firstChild) new window.QRCode(q, { text: upiLink(u), width: 180, height: 180 }); }, 0);
+  return '<div class="card stack" style="border-color:var(--g)">' + (p && p.status === 'failed' ? '<div class="err">' + T('We could not find your last payment (UTR ' + esc(p.utr) + '). Please check the number and submit again, or contact us.', 'पिछला पेमेंट (UTR ' + esc(p.utr) + ') नहीं मिला। नंबर जाँच कर फिर भेजें या संपर्क करें।') + '</div>' : '') +
+    '<b style="font-size:18px">' + T('Step 1: Pay ₹99 by UPI', 'चरण 1: UPI से ₹99 दें') + '</b>' +
+    '<div class="row" style="align-items:flex-start"><div class="qr" id="upiqr" aria-label="UPI QR code"></div><div class="stack" style="gap:6px;flex:1;min-width:180px"><span class="note">' + T('Scan with any UPI app (PhonePe, Google Pay, Paytm, BHIM)', 'किसी भी UPI ऐप से स्कैन करें') + '</span><span>UPI ID: <b>' + esc(u.id) + '</b></span><span>' + T('Name', 'नाम') + ': <b>' + esc(u.name) + '</b></span><span>' + T('Amount', 'राशि') + ': <b>' + rupee(S.cfg.price / 100) + '</b></span><a class="btn b-l" style="min-height:44px" href="' + esc(upiLink(u)) + '">' + T('Open UPI app (on phone)', 'UPI ऐप खोलें (फ़ोन पर)') + '</a></div></div>' +
+    '<b style="font-size:18px">' + T('Step 2: Enter the UTR number', 'चरण 2: UTR नंबर डालें') + '</b>' +
+    '<div><label for="utr">' + T('12-digit UTR / UPI Ref. No.', '12 अंकों का UTR / UPI रेफ़. नंबर') + '</label><input id="utr" inputmode="numeric" maxlength="14" placeholder="412345678901"><p class="note" style="margin:4px 0 0">' + T('In your UPI app, open this payment. The number is shown as UTR, UPI Ref No. or Transaction ID.', 'UPI ऐप में यह पेमेंट खोलें। नंबर UTR, UPI Ref No. या Transaction ID के नाम से दिखेगा।') + '</p></div>' +
+    '<button class="btn b-s" data-a="upisubmit"' + (S.busy ? ' disabled' : '') + '>' + T('I have paid, submit', 'पेमेंट कर दिया, जमा करें') + '</button></div>';
+}
+async function upiSubmit() {
+  const utr = ((document.getElementById('utr') || {}).value || '').replace(/\D/g, '');
+  S.err = '';
+  if (utr.length !== 12) { S.err = errText('bad_utr'); return render(); }
+  S.busy = true; render();
+  const j = await call('upi_submit', { utr, role: 'salesman' });
+  S.busy = false;
+  if (j.error) { S.err = errText(j.error); return render(); }
+  await loadMe(true);
+  if (j.attempt_id) return go('#/get');
+  render();
+}
+function loadRzp() {
+  return new Promise((res, rej) => {
+    if (window.Razorpay) return res();
+    const s = document.createElement('script'); s.src = 'https://checkout.razorpay.com/v1/checkout.js'; s.onload = res; s.onerror = rej; document.head.appendChild(s);
+  });
+}
+async function pay() {
+  S.err = ''; S.busy = true; render();
+  const j = await call('create_order', { role: 'salesman' });
+  if (j.attempt_id) { S.busy = false; await loadMe(true); return go('#/get'); }
+  if (j.error) { S.busy = false; S.err = errText(j.error); return render(); }
+  store.set('sp-order', j.order_id);
+  try { await loadRzp(); } catch (e) { S.busy = false; S.err = errText('network'); return render(); }
+  const rz = new window.Razorpay({
+    key: j.key_id, amount: j.amount, currency: 'INR', name: 'SkillPakka', description: T('Salesman skill test + certificate', 'सेल्समैन टेस्ट + सर्टिफ़िकेट'), order_id: j.order_id,
+    prefill: String(j.phone).includes('@') ? { name: j.name, email: j.phone } : { name: j.name, contact: '+' + j.phone }, theme: { color: '#0f7a4a' },
+    handler: async (r) => { S.busy = true; render(); const c = await call('confirm_payment', { order_id: r.razorpay_order_id, payment_id: r.razorpay_payment_id, signature: r.razorpay_signature }); S.busy = false; if (c.attempt_id) { store.set('sp-order', ''); location.href = 'test.html#exam=' + c.attempt_id; } else { S.err = errText(c.error); render(); } },
+    modal: { ondismiss: () => { S.busy = false; render(); } }
+  });
+  rz.on('payment.failed', () => { S.busy = false; S.err = T('Payment failed. No money was taken, or it will be refunded automatically. Please try again.', 'पेमेंट नहीं हुआ। पैसे कटे हों तो अपने आप वापस आ जाएँगे।'); render(); });
+  rz.open();
+}
+async function recover() {
+  const o = store.get('sp-order'); if (!o) return;
+  S.busy = true; S.err = ''; render();
+  const c = await call('confirm_payment', { order_id: o });
+  S.busy = false;
+  if (c.attempt_id) { store.set('sp-order', ''); location.href = 'test.html#exam=' + c.attempt_id; } else { S.err = errText(c.error); render(); }
+}
+function vMe() {
+  if (!S.session) return needLogin('#/me');
+  const me = S.me; if (!me) return loading();
+  if (!me.candidate && me.employer) return (go('#/employer'), loading());
+  if (!me.candidate) return (go('#/get'), loading());
+  const c = me.candidate, done = (me.attempts || []).filter((t) => t.status === 'done'), open = openAttempt(me);
+  if (S.editing) return '<div class="pg"><h1>' + T('Edit my details', 'जानकारी बदलें') + '</h1>' + profileForm(c) + '<button class="btn b-l" data-a="canceledit">' + T('Cancel', 'रद्द करें') + '</button></div>';
+  return '<div class="pg"><h1>' + T('Namaste', 'नमस्ते') + ', ' + esc(c.name.split(' ')[0]) + '</h1>' +
+    (open ? '<div class="card stack"><b>' + T('You have a paid test waiting.', 'आपका भुगतान किया हुआ टेस्ट बाकी है।') + '</b><a class="btn b-g" href="test.html#exam=' + esc(open.id) + '">' + (open.status === 'started' ? T('Continue my test', 'टेस्ट जारी रखें') : T('Start my test', 'टेस्ट शुरू करें')) + '</a></div>' : '') +
+    '<div class="card stack"><h2>' + T('My certificates', 'मेरे सर्टिफ़िकेट') + '</h2>' + (done.length ? done.map((t) => '<div class="row"><div><b>' + T('Salesman', 'सेल्समैन') + ' · ' + t.score + '/100</b> <span class="pill g">' + esc(t.level) + '</span><div class="note">' + fmtDate(t.finished_at) + ' · ' + esc(t.cert_id) + '</div></div><a class="btn b-l" href="#/c/' + esc(t.cert_id) + '">' + T('View', 'देखें') + '</a></div>').join('') : '<p class="note">' + T('No certificate yet.', 'अभी कोई सर्टिफ़िकेट नहीं।') + '</p><a class="btn b-g" href="#/get">' + T('Take the salesman test', 'सेल्समैन टेस्ट दें') + '</a>') + '</div>' +
+    '<div class="card stack"><h2>' + T('Who saw my contact', 'किसने मेरा संपर्क देखा') + '</h2>' + ((me.viewers || []).length ? me.viewers.map((v) => '<div class="row"><b>' + esc(v.business) + '</b><span class="note">' + esc(v.city) + ' · ' + fmtDate(v.at) + '</span></div>').join('') : '<p class="note">' + T('No business has your contact yet. When one does, it shows here.', 'अभी किसी बिज़नेस के पास आपका संपर्क नहीं है।') + '</p>') + '</div>' +
+    '<div class="card stack"><h2>' + T('My profile', 'मेरी प्रोफ़ाइल') + '</h2><p>' + esc(c.city) + ', ' + esc(c.state) + (c.expected_salary ? ' · ' + T('expects', 'अपेक्षित') + ' ' + rupee(c.expected_salary) : '') + (c.languages ? ' · ' + esc(c.languages) : '') + '</p><p class="note">' + T('Profile code for employers:', 'नियोक्ताओं के लिए कोड:') + ' <b>' + esc(me.code) + '</b></p>' +
+    '<label class="chk"><input type="checkbox" data-a="vis"' + (c.visible ? ' checked' : '') + '> ' + T('Employers can find my profile', 'नियोक्ता मेरी प्रोफ़ाइल देख सकते हैं') + '</label>' +
+    '<div class="row" style="justify-content:flex-start"><button class="btn b-l" data-a="editprof">' + T('Edit my details', 'जानकारी बदलें') + '</button><button class="btn b-l" data-a="signout">' + T('Sign out', 'साइन आउट') + '</button></div>' +
+    '<details><summary class="note">' + T('Delete my account', 'मेरा अकाउंट मिटाएँ') + '</summary><p class="note">' + T('This removes your profile, scores and certificates for good. Payments already made are not refunded.', 'इससे आपकी प्रोफ़ाइल, स्कोर और सर्टिफ़िकेट हमेशा के लिए हट जाएँगे।') + '</p><button class="btn b-bad" data-a="delme">' + T('Delete everything', 'सब मिटाएँ') + '</button></details></div>' +
+    (me.admin ? '<a class="btn b-l" href="#/admin">Owner panel</a>' : '') + '</div>';
+}
+const contactOf = (p) => String(p || '').includes('@') ? String(p) : '+' + p;
+const loading = () => '<div class="pg"><p class="note">' + T('Loading…', 'लोड हो रहा है…') + '</p></div>';
+
+/* ---------- certificate & verify ---------- */
+function vCert(id) {
+  if (!S.cert || S.cert.id !== id) { S.cert = { id, loading: true }; call('cert', { cert_id: id }).then((j) => { S.cert = { id, data: j.cert, err: j.error }; render(); }); return loading(); }
+  if (S.cert.loading) return loading();
+  if (!S.cert.data) return '<div class="pg"><h1>' + T('Certificate not found', 'सर्टिफ़िकेट नहीं मिला') + '</h1><div class="card"><p>' + T('No SkillPakka certificate has the ID', 'इस ID का कोई सर्टिफ़िकेट नहीं है:') + ' <b>' + esc(id) + '</b>. ' + T('Check the ID and try again. A real certificate always opens on this website.', 'ID जाँचें। असली सर्टिफ़िकेट हमेशा इसी वेबसाइट पर खुलता है।') + '</p></div><a class="btn b-l" href="#/verify">' + T('Try another ID', 'दूसरी ID डालें') + '</a></div>';
+  const c = S.cert.data, url = location.origin + location.pathname + '#/c/' + c.cert_id;
+  const share = T('My SkillPakka salesman score: ', 'मेरा SkillPakka सेल्समैन स्कोर: ') + c.score + '/100 (' + c.level + '). ' + T('Verify it here: ', 'यहाँ जाँचें: ') + url;
+  setTimeout(() => { const q = document.getElementById('qr'); if (q && window.QRCode && !q.firstChild) new window.QRCode(q, { text: url, width: 110, height: 110 }); }, 0);
+  return '<div class="pg"><div class="noprint row"><span class="tag">✓ ' + T('Verified by SkillPakka', 'SkillPakka द्वारा प्रमाणित') + '</span><span class="note">' + T('Genuine certificate', 'असली सर्टिफ़िकेट') + '</span></div>' +
+    '<div class="cert" style="max-width:none"><div class="stamp">PAKKA<br>✓<br>VERIFIED</div><div class="brand">Skill<span>Pakka</span></div><div class="ttl">' + T('Certified Salesman', 'प्रमाणित सेल्समैन') + '</div><div class="nm">' + esc(c.name) + (c.city ? ' · ' + esc(c.city) + (c.state ? ', ' + esc(c.state) : '') : '') + '</div>' +
+    '<div class="sc"><b>' + c.score + '</b><span>/100 · ' + esc(c.level) + '</span></div><div class="stack" style="gap:6px;margin-top:8px">' + Object.keys(SKILLS).filter((k) => c.breakdown && c.breakdown[k] != null).map((k) => bar(k, c.breakdown[k])).join('') + '</div>' +
+    '<div class="row" style="margin-top:12px;align-items:flex-end"><div class="meta" style="flex-direction:column;gap:2px;margin:0"><span>' + T('Certificate ID', 'सर्टिफ़िकेट ID') + ': <b>' + esc(c.cert_id) + '</b></span><span>' + T('Tested on', 'टेस्ट की तारीख़') + ' ' + fmtDate(c.date) + '</span><span>' + T('Verify at', 'जाँचें') + ' ' + esc(location.host + location.pathname) + '#/verify</span></div><div class="qr" id="qr" aria-label="QR code linking to this certificate"></div></div></div>' +
+    '<div class="noprint stack"><a class="btn b-g" href="https://wa.me/?text=' + encodeURIComponent(share) + '" target="_blank" rel="noopener">' + T('Share on WhatsApp', 'WhatsApp पर भेजें') + '</a><div class="row"><button class="btn b-l" style="flex:1" data-a="print">' + T('Save as PDF / print', 'PDF सेव करें / प्रिंट') + '</button><button class="btn b-l" style="flex:1" data-a="copy" data-v="' + esc(url) + '">' + (S.copied ? T('Link copied', 'लिंक कॉपी हो गया') : T('Copy link', 'लिंक कॉपी करें')) + '</button></div>' +
+    '<p class="note">' + T('This score is from a simulated shop-counter test taken on', 'यह स्कोर दुकान जैसे सिम्युलेशन टेस्ट का है, तारीख़') + ' ' + fmtDate(c.date) + '. ' + T('It measures the five skills shown. It is not a guarantee of job performance.', 'यह ऊपर दिखाए 5 हुनर मापता है, नौकरी में प्रदर्शन की गारंटी नहीं।') + '</p></div></div>';
+}
+function vVerify() {
+  return '<div class="pg"><h1>' + T('Verify a certificate', 'सर्टिफ़िकेट जाँचें') + '</h1><p class="note">' + T('Every SkillPakka certificate has an ID like SP-7K3Q9XAB. Enter it to see the real score.', 'हर सर्टिफ़िकेट की ID होती है, जैसे SP-7K3Q9XAB। असली स्कोर देखने के लिए डालें।') + '</p><div class="card stack"><label for="vid">' + T('Certificate ID', 'सर्टिफ़िकेट ID') + '</label><input id="vid" maxlength="20" placeholder="SP-XXXXXXXX" style="text-transform:uppercase"><button class="btn b-g" data-a="verify">' + T('Check', 'जाँचें') + '</button></div></div>';
+}
+
+/* ---------- employer ---------- */
+function vEmployer() {
+  if (!S.session) return '<div class="pg"><span class="tag">' + T('For employers', 'नियोक्ताओं के लिए') + '</span><h1>' + T('Find staff who have proven their skill', 'हुनर साबित कर चुके लोग ढूँढें') + '</h1><div class="card stack"><p>' + T('Sign in with your business email. After a quick verification of your business, you can search tested candidates and request their contact. Free during our launch.', 'अपने बिज़नेस ईमेल से साइन इन करें। बिज़नेस की जाँच के बाद आप उम्मीदवार खोज सकते हैं। लॉन्च के दौरान फ़्री।') + '</p><a class="btn b-g" href="#/login" data-a="empsignin">' + T('Sign in as employer', 'नियोक्ता के रूप में साइन इन') + '</a></div></div>';
+  const me = S.me; if (!me) return loading();
+  const e = me.employer;
+  if (!e || S.editing) return '<div class="pg"><h1>' + T('Your business', 'आपका बिज़नेस') + '</h1><div class="card stack"><p class="note">' + T('We check every business before it can see candidates, to keep job seekers safe from fake offers.', 'नौकरी ढूँढने वालों को फ़र्ज़ी ऑफ़र से बचाने के लिए हम हर बिज़नेस की जाँच करते हैं।') + '</p>' +
+    '<div class="f2"><div><label for="e_bn">' + T('Business name *', 'बिज़नेस का नाम *') + '</label><input id="e_bn" maxlength="100" value="' + esc(e && e.business_name) + '"></div><div><label for="e_cn">' + T('Your name *', 'आपका नाम *') + '</label><input id="e_cn" maxlength="60" value="' + esc(e && e.contact_name) + '"></div>' +
+    '<div><label for="e_city">' + T('City *', 'शहर *') + '</label><input id="e_city" maxlength="60" value="' + esc(e && e.city) + '"></div><div><label for="e_state">' + T('State *', 'राज्य *') + '</label><select id="e_state"><option value="">' + T('Choose', 'चुनें') + '</option>' + STATES.map((s) => '<option' + (e && s === e.state ? ' selected' : '') + '>' + esc(s) + '</option>').join('') + '</select></div>' +
+    '<div><label for="e_gst">' + T('GSTIN (helps us verify faster)', 'GSTIN (जल्दी जाँच के लिए)') + '</label><input id="e_gst" maxlength="20" value="' + esc(e && e.gstin) + '" style="text-transform:uppercase"></div></div>' +
+    (S.err ? '<div class="err" role="alert">' + esc(S.err) + '</div>' : '') + '<button class="btn b-g" data-a="saveemp"' + (S.busy ? ' disabled' : '') + '>' + T('Submit for verification', 'जाँच के लिए भेजें') + '</button></div></div>';
+  if (e.status === 'blocked') return '<div class="pg"><h1>' + T('Account blocked', 'अकाउंट बंद') + '</h1><div class="card"><p>' + T('This business account has been blocked. Please contact SkillPakka.', 'यह अकाउंट बंद है। SkillPakka से संपर्क करें।') + '</p></div></div>';
+  if (e.status !== 'approved' && !me.admin) return '<div class="pg"><h1>' + T('Thanks,', 'धन्यवाद,') + ' ' + esc(e.contact_name.split(' ')[0]) + '</h1><div class="card stack"><span class="pill s" style="align-self:flex-start">' + T('Verification pending', 'जाँच बाकी') + '</span><p>' + T('We are verifying', 'हम जाँच रहे हैं') + ' <b>' + esc(e.business_name) + '</b>. ' + T('This usually takes less than a day. Refresh this page later.', 'आमतौर पर एक दिन से कम लगता है। बाद में पेज देखें।') + '</p><button class="btn b-l" data-a="editprof">' + T('Edit details', 'जानकारी बदलें') + '</button><button class="btn b-l" data-a="signout">' + T('Sign out', 'साइन आउट') + '</button></div></div>';
+  const f = S.search;
+  if (!S.results && !S.searching) doSearch();
+  return '<div class="pg" style="max-width:1100px"><div class="row"><h1>' + T('Find a salesman', 'सेल्समैन खोजें') + '</h1><span class="note">' + esc(e ? e.business_name : '') + '</span></div>' +
+    '<div class="card filters"><div><label for="s_state">' + T('State', 'राज्य') + '</label><select id="s_state"><option value="">' + T('All states', 'सभी राज्य') + '</option>' + STATES.map((s) => '<option' + (s === f.state ? ' selected' : '') + '>' + esc(s) + '</option>').join('') + '</select></div>' +
+    '<div><label for="s_city">' + T('City', 'शहर') + '</label><input id="s_city" maxlength="60" value="' + esc(f.city) + '" placeholder="Tinsukia"></div>' +
+    '<div><label for="s_min">' + T('Minimum score', 'न्यूनतम स्कोर') + '</label><select id="s_min">' + ['0', '50', '65', '80'].map((m) => '<option value="' + m + '"' + (m === f.min ? ' selected' : '') + '>' + (m === '0' ? T('Any', 'कोई भी') : m + '+') + '</option>').join('') + '</select></div>' +
+    '<button class="btn b-g" data-a="search">' + T('Search', 'खोजें') + '</button></div>' +
+    (S.searching ? loading() : S.results && S.results.error ? '<div class="err">' + esc(errText(S.results.error)) + '</div>' : S.results && !S.results.length ? '<div class="card"><p>' + T('No tested candidates match yet. New candidates join every day; try a wider search.', 'अभी कोई मेल नहीं खाता। रोज़ नए लोग जुड़ते हैं; बड़ा दायरा आज़माएँ।') + '</p></div>' :
+      '<div class="res">' + (S.results || []).map(resCard).join('') + '</div>') +
+    '<p class="note">' + T('Scores come from a simulated shop-counter test. Use them with your own interview.', 'स्कोर सिम्युलेशन टेस्ट से हैं। अपने इंटरव्यू के साथ इस्तेमाल करें।') + '</p></div>';
+}
+function resCard(r) {
+  return '<div class="rc"><div class="top"><div><b>' + esc(r.name || r.code) + '</b><div class="note">' + esc(r.city) + ', ' + esc(r.state) + '</div></div><div style="text-align:right"><div class="big">' + r.score + '</div><span class="pill g">' + esc(r.level) + '</span></div></div>' +
+    Object.keys(SKILLS).filter((k) => r.breakdown && r.breakdown[k] != null).map((k) => bar(k, r.breakdown[k])).join('') +
+    '<div class="note">' + [r.expected_salary ? T('Expects', 'अपेक्षित') + ' ' + rupee(r.expected_salary) : '', r.languages, r.experience_years != null ? r.experience_years + ' ' + T('yrs experience', 'साल अनुभव') : '', r.available_from ? T('Available from', 'उपलब्ध') + ' ' + fmtDate(r.available_from) : ''].filter(Boolean).map(esc).join(' · ') + '</div>' +
+    '<div class="note">' + T('Tested', 'टेस्ट') + ' ' + fmtDate(r.tested) + ' · <a href="#/c/' + esc(r.cert_id) + '">' + esc(r.cert_id) + '</a></div>' +
+    (r.phone ? '<div class="row"><b>' + esc(contactOf(r.phone)) + '</b><span>' + (String(r.phone).includes('@') ? '<a class="btn b-g" style="min-height:40px;padding:6px 14px" href="mailto:' + esc(r.phone) + '">' + T('Email', 'ईमेल') + '</a>' : '<a class="btn b-g" style="min-height:40px;padding:6px 14px" href="tel:+' + esc(r.phone) + '">' + T('Call', 'कॉल') + '</a> <a class="btn b-l" style="min-height:40px;padding:6px 14px" href="https://wa.me/' + esc(r.phone) + '" target="_blank" rel="noopener">WhatsApp</a>') + '</span></div>'
+      : r.unlock === 'requested' ? '<span class="pill s" style="align-self:flex-start">' + T('Contact requested · awaiting approval', 'संपर्क माँगा · मंज़ूरी बाकी') + '</span>'
+      : r.unlock === 'rejected' ? '<span class="pill r" style="align-self:flex-start">' + T('Request not approved', 'अनुरोध मंज़ूर नहीं') + '</span>'
+      : '<button class="btn b-s" data-a="unlock" data-v="' + esc(r.code) + '">' + T('Request contact', 'संपर्क माँगें') + '<small>' + T('free during launch', 'लॉन्च के दौरान फ़्री') + '</small></button>') + '</div>';
+}
+async function doSearch() {
+  const v = (id) => (document.getElementById(id) || {}).value;
+  if (document.getElementById('s_state')) S.search = { state: v('s_state') || '', city: v('s_city') || '', min: v('s_min') || '0' };
+  S.searching = true; render();
+  const j = await call('search', { role: 'salesman', state: S.search.state, city: S.search.city, min_score: Number(S.search.min) });
+  S.searching = false; S.results = j.error ? { error: j.error } : j.results; render();
+}
+
+/* ---------- owner panel ---------- */
+function vAdmin() {
+  if (!S.session) return needLogin('#/admin');
+  if (S.me && !S.me.admin) return '<div class="pg"><h1>Owner panel</h1><div class="card"><p>' + esc(errText('not_admin')) + '</p></div></div>';
+  if (!S.admin) { S.admin = { loading: true }; call('admin_overview').then((j) => { S.admin = j; render(); }); }
+  const A = S.admin; if (A.loading) return loading();
+  if (A.error) return '<div class="pg"><div class="err">' + esc(errText(A.error)) + '</div></div>';
+  const pend = A.employers.filter((e) => e.status === 'pending'), req = A.unlocks.filter((u) => u.status === 'requested');
+  return '<div class="pg adm" style="max-width:1100px"><div class="row"><h1>Owner panel</h1><button class="btn b-l" data-a="adminref">Refresh</button></div>' +
+    '<div class="res" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">' + [['Candidates', A.candidates], ['Employers', A.employers.length], ['Paid (recent)', rupee(A.paid_total / 100)], ['Waiting approvals', pend.length + req.length + (A.upi_pending || []).length]].map(([k, v]) => '<div class="rc"><span class="note">' + k + '</span><div class="big">' + esc(v) + '</div></div>').join('') + '</div>' +
+    '<div class="card stack" style="border-color:var(--s)"><h2>UPI payments to check</h2><p class="note">Check each UTR in your bank app for ₹99 before approving. Approving unlocks the candidate\'s test.</p>' + ((A.upi_pending || []).length ? A.upi_pending.map((u) => '<div class="row"><div><b>' + esc(u.name) + '</b> · ' + esc(u.city) + ' · ' + esc(contactOf(u.contact)) + '<div>UTR <b style="font-family:monospace;font-size:16px">' + esc(u.utr) + '</b> · ' + rupee(u.amount / 100) + '</div><div class="note">' + new Date(u.created_at).toLocaleString('en-IN') + '</div></div><span><button class="btn b-g" style="min-height:40px" data-a="pay_ok" data-v="' + esc(u.id) + '">Approve</button> <button class="btn b-l" style="min-height:40px" data-a="pay_no" data-v="' + esc(u.id) + '">Not received</button></span></div>').join('') : '<p class="note">None waiting.</p>') + '</div>' +
+    '<div class="card stack"><h2>Contact requests to approve</h2>' + (req.length ? req.map((u) => '<div class="row"><div><b>' + esc(u.business) + '</b> wants <b>' + esc(u.code) + '</b><div class="note">' + fmtDate(u.created_at) + '</div></div><span><button class="btn b-g" style="min-height:40px" data-a="unl_ok" data-v="' + esc(u.id) + '">Approve</button> <button class="btn b-l" style="min-height:40px" data-a="unl_no" data-v="' + esc(u.id) + '">Reject</button></span></div>').join('') : '<p class="note">None waiting.</p>') + '</div>' +
+    '<div class="card stack"><h2>Businesses</h2><div class="scroll"><table><thead><tr><th>Business</th><th>Contact</th><th>City</th><th>GSTIN</th><th>Status</th><th></th></tr></thead><tbody>' + A.employers.map((e) => '<tr><td><b>' + esc(e.business_name) + '</b></td><td>' + esc(e.contact_name) + '<br>' + esc(contactOf(e.phone)) + '</td><td>' + esc(e.city) + ', ' + esc(e.state) + '</td><td>' + esc(e.gstin || '—') + '</td><td><span class="pill ' + (e.status === 'approved' ? 'g' : e.status === 'pending' ? 's' : 'r') + '">' + esc(e.status) + '</span></td><td>' + (e.status !== 'approved' ? '<button class="btn b-g" style="min-height:36px;padding:4px 10px" data-a="emp_ok" data-v="' + esc(e.user_id) + '">Approve</button> ' : '') + (e.status !== 'blocked' ? '<button class="btn b-l" style="min-height:36px;padding:4px 10px" data-a="emp_block" data-v="' + esc(e.user_id) + '">Block</button>' : '') + '</td></tr>').join('') + '</tbody></table></div></div>' +
+    '<div class="card stack"><h2>Recent tests</h2><div class="scroll"><table><thead><tr><th>Status</th><th>Score</th><th>Certificate</th><th>Finished</th></tr></thead><tbody>' + A.attempts.map((t) => '<tr><td>' + esc(t.status) + '</td><td>' + (t.score == null ? '—' : t.score) + '</td><td>' + (t.cert_id ? '<a href="#/c/' + esc(t.cert_id) + '">' + esc(t.cert_id) + '</a>' : '—') + '</td><td>' + (t.finished_at ? fmtDate(t.finished_at) : '—') + '</td></tr>').join('') + '</tbody></table></div></div>' +
+    '<div class="card stack"><h2>Recent payments</h2><div class="scroll"><table><thead><tr><th>Status</th><th>Amount</th><th>How</th><th>Ref</th><th>Date</th></tr></thead><tbody>' + A.payments.map((p) => '<tr><td>' + esc(p.status) + '</td><td>' + rupee(p.amount / 100) + '</td><td>' + esc(p.method || 'razorpay') + '</td><td>' + esc(p.utr || p.order_id) + '</td><td>' + fmtDate(p.created_at) + '</td></tr>').join('') + '</tbody></table></div></div></div>';
+}
+
+/* ---------- policy pages ---------- */
+function vLegal(k) {
+  const op = BIZ.operator || 'the owner of SkillPakka';
+  const contact = (BIZ.email ? 'Email: ' + BIZ.email + '. ' : '') + (BIZ.phone ? 'Phone: ' + BIZ.phone + '. ' : '') + 'Address: ' + BIZ.address + '.';
+  const P = {
+    terms: ['Terms of use', ['SkillPakka is operated by ' + op + ', ' + BIZ.address + '. By using SkillPakka you agree to these terms.',
+      'SkillPakka provides online skill tests that simulate real work, a score and a certificate. A certificate shows how you performed in the simulated test on the date shown. It is not a qualification issued by any government body and it is not a guarantee of job performance.',
+      'SkillPakka does not promise anyone a job. We do not charge candidates any fee for jobs, interviews or placement. The only candidate charge is the test fee shown before payment.',
+      'You must give true details and take the test yourself. Tests taken by someone else, or results obtained by tampering, may be cancelled without refund.',
+      'Employers must be genuine businesses hiring for real jobs. Employers must not ask candidates for money, misuse contact details, or share them with anyone else. We may block any employer account that breaks these rules.',
+      'We may update these terms. The latest version is always on this page.']],
+    privacy: ['Privacy policy', ['We collect your email address or mobile number (to sign you in), the profile details you enter, your test results, and payment records from Razorpay. We do not receive or store your card or UPI details.',
+      'Employers can see your city, state, expected salary, languages, experience, availability and scores, without your name or number. Your name and number are shared only with a verified business whose contact request SkillPakka approves, and only if your profile is visible. You can see which businesses received your contact on your account page.',
+      'Your certificate page, opened by its ID, shows your name, city and scores, so that employers you send it to can verify it.',
+      'You can hide your profile at any time, and you can delete your account from your account page. Deleting removes your profile, scores and certificates.',
+      'Our technology partners are Supabase (database and sign-in), Razorpay (payments), SMS providers (sign-in codes) and Sarvam AI (customer voices in the test). They process data only to provide these services.',
+      'We collect and use your data with your consent, in line with India\'s Digital Personal Data Protection Act, 2023. For any privacy request, contact us. ' + contact]],
+    refund: ['Refund and cancellation policy', ['The test fee covers one test attempt and the certificate.',
+      'If you paid but the test could not be started because of a problem on our side, we will either unlock your test or refund the full fee. Contact us within 7 days of payment with your registered mobile number.',
+      'Once a test has been started or completed, the fee is not refundable, including if you are unhappy with your score.',
+      'If money was deducted but the payment failed, Razorpay normally refunds it automatically within 5 to 7 working days.',
+      'Approved refunds are made to the original payment method within 7 working days. ' + contact]],
+    contact: ['Contact us', ['SkillPakka is operated by ' + op + '.', contact, 'We reply to messages within two working days.']]
+  }[k];
+  return '<div class="pg legal"><h1>' + esc(P[0]) + '</h1><div class="card stack">' + P[1].map((p) => '<p>' + esc(p) + '</p>').join('') + '<p class="note">Last updated: ' + fmtDate(new Date()) + '</p></div></div>';
+}
+
+/* ---------- router ---------- */
+function render() {
+  const [r, x] = route();
+  nav();
+  let h;
+  if (r === '' ) h = vHome();
+  else if (r === 'login') h = S.session ? (go(store.get('sp-next') || '#/me'), loading()) : vLogin();
+  else if (r === 'get') h = vGet();
+  else if (r === 'me') h = vMe();
+  else if (r === 'c') h = vCert((x || '').toUpperCase());
+  else if (r === 'verify') h = vVerify();
+  else if (r === 'employer') h = vEmployer();
+  else if (r === 'admin') h = vAdmin();
+  else if (['terms', 'privacy', 'refund', 'contact'].includes(r)) h = vLegal(r);
+  else h = vHome();
+  $app.innerHTML = h;
+  document.title = 'SkillPakka' + (r === 'c' && S.cert && S.cert.data ? ' certificate · ' + S.cert.data.name : r === 'employer' ? ' for employers' : '');
+}
+addEventListener('hashchange', () => { S.err = ''; S.copied = false; S.editing = false; if (route()[0] !== 'admin') S.admin = null; window.scrollTo(0, 0); render(); });
+document.addEventListener('click', async (e) => {
+  const el = e.target.closest('[data-a]'); if (!el) return;
+  const a = el.dataset.a, v = el.dataset.v;
+  if (el.tagName === 'INPUT') return;
+  if (a === 'lang') { S.lang = S.lang === 'hi' ? 'en' : 'hi'; store.set('sp-lang', S.lang); document.documentElement.lang = S.lang; return render(); }
+  if (a === 'empsignin') { store.set('sp-next', '#/employer'); return; }
+  e.preventDefault();
+  if (a === 'sendotp') return sendOtp();
+  if (a === 'sendotp2') return sendOtp(true);
+  if (a === 'verifyotp') return verifyOtp();
+  if (a === 'otpback') { S.otp.step = 'phone'; S.err = ''; return render(); }
+  if (a === 'savecand') return saveCand();
+  if (a === 'editprof') { S.editing = true; return render(); }
+  if (a === 'canceledit') { S.editing = false; return render(); }
+  if (a === 'pay') return pay();
+  if (a === 'recover') return recover();
+  if (a === 'upisubmit') return upiSubmit();
+  if (a === 'refresh') { await loadMe(true); return render(); }
+  if (a === 'signout') { await sb.auth.signOut(); S.session = null; S.me = null; return go('#/'); }
+  if (a === 'delme') { if (!confirm(T('Delete your SkillPakka account and all your certificates? This cannot be undone.', 'क्या आप अपना अकाउंट और सारे सर्टिफ़िकेट मिटाना चाहते हैं?'))) return; const j = await call('delete_me'); if (!j.error) { await sb.auth.signOut(); S.session = null; S.me = null; go('#/'); } return; }
+  if (a === 'verify') { const id = (document.getElementById('vid').value || '').trim().toUpperCase(); if (id) go('#/c/' + id); return; }
+  if (a === 'print') return window.print();
+  if (a === 'copy') { try { await navigator.clipboard.writeText(v); S.copied = true; } catch (x) {} return render(); }
+  if (a === 'saveemp') {
+    const val = (id) => (document.getElementById(id) || {}).value || '';
+    const p = { business_name: val('e_bn'), contact_name: val('e_cn'), city: val('e_city'), state: val('e_state'), gstin: val('e_gst') };
+    if (p.business_name.trim().length < 2 || p.contact_name.trim().length < 2 || p.city.trim().length < 2 || !p.state) { S.err = errText('missing_fields'); return render(); }
+    S.busy = true; S.err = ''; render(); const j = await call('save_employer', { profile: p }); S.busy = false;
+    if (j.error) { S.err = errText(j.error); return render(); }
+    S.editing = false; await loadMe(true); return render();
+  }
+  if (a === 'search') return doSearch();
+  if (a === 'unlock') { const j = await call('request_unlock', { code: v }); if (j.error) alertMsg(errText(j.error)); S.results = null; return render(); }
+  if (a === 'adminref') { S.admin = null; return render(); }
+  if (a === 'emp_ok' || a === 'emp_block') { await call('admin_employer', { user_id: v, status: a === 'emp_ok' ? 'approved' : 'blocked' }); S.admin = null; return render(); }
+  if (a === 'pay_ok' || a === 'pay_no') { if (a === 'pay_ok' && !confirm('Approve this payment? Only do this if the ₹99 is in your bank.')) return; await call('admin_payment', { id: v, approve: a === 'pay_ok' }); S.admin = null; return render(); }
+  if (a === 'unl_ok' || a === 'unl_no') { await call('admin_unlock', { id: v, approve: a === 'unl_ok' }); S.admin = null; return render(); }
+});
+document.addEventListener('change', async (e) => {
+  if (e.target.dataset && e.target.dataset.a === 'vis') { await call('set_visible', { visible: e.target.checked }); await loadMe(true); render(); }
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter') return;
+  const id = e.target.id;
+  if (id === 'ph') sendOtp(); else if (id === 'otp') verifyOtp(); else if (id === 'vid') document.querySelector('[data-a="verify"]').click();
+});
+function alertMsg(m) { S.err = m; render(); }
+
+/* ---------- start ---------- */
+(async () => {
+  document.documentElement.lang = S.lang;
+  render();
+  call('config').then((c) => { if (!c.error) { S.cfg = c; render(); } });
+  if (!sb) return;
+  const fromLink = /access_token=|error_description=|[?&]code=/.test(location.hash + location.search);
+  const linkErr = /error_description=/.test(location.hash) ? decodeURIComponent((location.hash.match(/error_description=([^&]*)/) || [])[1] || '').replace(/\+/g, ' ') : '';
+  const { data } = await sb.auth.getSession();
+  S.session = data.session;
+  if (fromLink) {
+    const next = store.get('sp-next') || '#/me'; store.set('sp-next', '');
+    history.replaceState(null, '', location.pathname + (S.session ? next : '#/login'));
+    if (!S.session) S.err = T('That sign-in link has expired or was already used. Please ask for a new one.', 'यह लिंक पुराना हो गया या पहले इस्तेमाल हो चुका। नया लिंक मँगाएँ।') + (linkErr ? ' (' + linkErr + ')' : '');
+  }
+  sb.auth.onAuthStateChange((_ev, sess) => { const was = !!S.session; S.session = sess; if (!was && sess) loadMe(true).then(render); });
+  if (S.session) { await loadMe(true); }
+  render();
+})();
+}
+</script>
+</body>
+</html>
