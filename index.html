@@ -3,9 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SkillPakka</title>
+<title>SkillPakka · Salesman skill test, rank and certificate</title>
+<meta property="og:title" content="SkillPakka · हुनर दिखाओ, रैंक पाओ">
+<meta property="og:description" content="Shop-counter salesman test on your phone. Score out of 100, your rank in your town, and a certificate anyone can verify. Free 2-minute demo.">
+<meta property="og:image" content="https://skillpakka.com/og.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:url" content="https://skillpakka.com/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="claude:search" content="SkillPakka is a skill-based hiring platform for frontline jobs in India. Candidates take a short real-work simulation test, such as a shop-counter salesman test, and get a scored certificate employers can verify. Employers search tested candidates by city and score, like a skills test and job board combined.">
-<meta name="description" content="Prove your skill, get hired. Real-work tests and verified certificates for salesmen, godown keepers and telecallers.">
+<meta name="description" content="Prove your skill and know your rank. Real-work tests, town-wise ranks and verified certificates for salesmen, godown keepers and telecallers.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -198,7 +205,7 @@ function nav() {
     '<a class="hide-s" href="#/employer">' + T('For employers', 'नियोक्ताओं के लिए') + '</a>' +
     '<a href="#/verify">' + T('Verify', 'जाँचें') + '</a>' + lang +
     (S.session ? '<a class="acc" href="#/' + (S.me && S.me.employer && !S.me.candidate ? 'employer' : 'me') + '">' + T('My account', 'मेरा खाता') + '</a>' : '<a class="acc" href="#/login">' + T('Sign in', 'साइन इन') + '</a>');
-  document.getElementById('ftop').innerHTML = esc(T('Prove your skill. Get hired.', 'हुनर दिखाओ, काम पाओ।')) + '<br>' + esc(BIZ.address);
+  document.getElementById('ftop').innerHTML = esc(T('Prove your skill. Know your rank.', 'हुनर दिखाओ, रैंक पाओ।')) + '<br>' + esc(BIZ.address);
   document.getElementById('fcont').innerHTML = BIZ.email || BIZ.phone ? esc([BIZ.email, BIZ.phone].filter(Boolean).join(' · ')) : '';
   const tm = document.getElementById('tm');
   tm.innerHTML = S.cfg && S.cfg.test_mode ? '<div class="tm">' + esc(T('Test mode: payments are simulated and no real money is charged.', 'टेस्ट मोड: असली पैसे नहीं कटेंगे।')) + '</div>' : '';
@@ -213,9 +220,9 @@ const bar = (k, v) => '<div class="bar"><span>' + esc(T(SKILLS[k][0], SKILLS[k][
 function vHome() {
   return '<section class="hero"><div class="in"><div>' +
     '<span class="tag" style="background:rgba(255,255,255,.15);color:#fff">' + T('Skill-based hiring for frontline jobs', 'काम आधारित भर्ती') + '</span>' +
-    '<h1 style="margin-top:12px">' + T('Prove your skill.<br>Get hired.', 'हुनर दिखाओ।<br>काम पाओ।') + '</h1>' +
-    (S.lang === 'hi' ? '' : '<p class="hi">Hunar dikhao, kaam pao.</p>') +
-    '<p class="lead">' + T('No CV needed. Take a short real-work test on your phone, get a score out of 100, and show employers a certificate they can verify in seconds.', 'CV की ज़रूरत नहीं। फ़ोन पर असली काम जैसा छोटा टेस्ट दो, 100 में से स्कोर पाओ, और ऐसा सर्टिफ़िकेट दिखाओ जिसे कोई भी जाँच सके।') + '</p>' +
+    '<h1 style="margin-top:12px">' + T('Prove your skill.<br>Know your rank.', 'हुनर दिखाओ।<br>रैंक पाओ।') + '</h1>' +
+    (S.lang === 'hi' ? '' : '<p class="hi">Hunar dikhao, rank pao.</p>') +
+    '<p class="lead">' + T('No CV needed. Serve customers in a real-work test on your phone, get a score out of 100, see your rank in your town, and show a certificate anyone can verify in seconds.', 'CV की ज़रूरत नहीं। फ़ोन पर असली काम जैसा टेस्ट दो, 100 में से स्कोर पाओ, अपने शहर में अपनी रैंक देखो, और ऐसा सर्टिफ़िकेट दिखाओ जिसे कोई भी जाँच सके।') + '</p>' +
     '<div class="cta"><a class="btn b-s" href="#/get">' + T('Take the salesman test', 'सेल्समैन टेस्ट दें') + '<small>₹99 · ' + T('test + certificate', 'टेस्ट + सर्टिफ़िकेट') + '</small></a><a class="btn b-l" href="test.html#demo" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.5)">' + T('Try a free demo', 'फ़्री डेमो खेलें') + '<small>' + T('3 customers, 2 minutes', '3 ग्राहक, 2 मिनट') + '</small></a></div>' +
     '<div class="trust"><span>✓ ' + T('Pay by any UPI app', 'किसी भी UPI ऐप से पेमेंट') + '</span><span>✓ ' + T('Hindi, Hinglish or English', 'हिंदी, हिंग्लिश या अंग्रेज़ी') + '</span><span>✓ ' + T('Your number stays private', 'आपका नंबर सुरक्षित') + '</span></div>' +
     '</div>' + sampleCert() + '</div></section>' +
@@ -223,20 +230,21 @@ function vHome() {
     '<section class="sec"><h2>' + T('How it works', 'कैसे काम करता है') + '</h2><div class="steps">' +
     '<div class="step"><div class="n">1</div><h3>' + T('Sign up in a minute', 'एक मिनट में जुड़ें') + '</h3><p class="note">' + T('A few basic details: city, expected salary, languages. No CV.', 'बस थोड़ी जानकारी: शहर, अपेक्षित वेतन, भाषाएँ। CV नहीं।') + '</p></div>' +
     '<div class="step"><div class="n">2</div><h3>' + T('Do the real work', 'असली काम करके दिखाओ') + '</h3><p class="note">' + T('Serve 10 customers at a shop counter: understand them, pitch honestly, set the price, close the sale.', 'दुकान पर 10 ग्राहकों को संभालो: समझो, ईमानदारी से बताओ, दाम तय करो, सौदा पक्का करो।') + '</p></div>' +
-    '<div class="step"><div class="n">3</div><h3>' + T('Get your certificate', 'सर्टिफ़िकेट पाओ') + '</h3><p class="note">' + T('Score out of 100 in five skills, with an ID and QR code. Share it on WhatsApp. Employers looking for staff can find you.', '5 हुनर में 100 में से स्कोर, ID और QR कोड के साथ। WhatsApp पर भेजो। नौकरी देने वाले आपको ढूँढ सकते हैं।') + '</p></div></div></section>' +
+    '<div class="step"><div class="n">3</div><h3>' + T('Get your certificate', 'सर्टिफ़िकेट पाओ') + '</h3><p class="note">' + T('Score out of 100 in five skills, your rank in your town, state and India, with an ID and QR code. Share it on WhatsApp. Businesses looking for staff can see it.', '5 हुनर में 100 में से स्कोर, शहर, राज्य और भारत में आपकी रैंक, ID और QR कोड के साथ। WhatsApp पर भेजो। स्टाफ़ ढूँढने वाले बिज़नेस इसे देख सकते हैं।') + '</p></div></div></section>' +
 
     '<section class="sec"><h2>' + T('Jobs we test', 'किन कामों का टेस्ट') + '</h2><div class="roles">' +
     '<div class="role live"><div class="ic">🛒</div><span class="pill g" style="align-self:flex-start">' + T('Live now', 'अभी उपलब्ध') + '</span><h3>' + T('Salesman', 'सेल्समैन') + '</h3><p>' + T('Shop counter, showroom and dealer sales. Reading customers, pitching, pricing and protecting stock.', 'दुकान, शोरूम और डीलर बिक्री। ग्राहक समझना, बताना, दाम और स्टॉक संभालना।') + '</p><a class="btn b-s" href="#/get">' + T('Take the test · ₹99', 'टेस्ट दें · ₹99') + '</a></div>' +
     '<div class="role"><div class="ic">📦</div><span class="pill s" style="align-self:flex-start">' + T('Coming soon', 'जल्द आ रहा है') + '</span><h3>' + T('Godown stock keeper', 'गोदाम स्टॉक कीपर') + '</h3><p class="note">' + T('Checking goods against the challan, counting bundles, bags and pieces, dispatch and stock registers.', 'चालान से माल मिलाना, बंडल-बोरी-पीस गिनना, डिस्पैच और स्टॉक रजिस्टर।') + '</p></div>' +
     '<div class="role"><div class="ic">📞</div><span class="pill s" style="align-self:flex-start">' + T('Coming soon', 'जल्द आ रहा है') + '</span><h3>' + T('Telecaller', 'टेलीकॉलर') + '</h3><p class="note">' + T('Real calls with real-sounding customers: greeting, handling objections and closing politely.', 'असली जैसे कॉल: अभिवादन, आपत्तियाँ संभालना और विनम्रता से बात पूरी करना।') + '</p></div></div></section>' +
 
-    '<section class="sec"><div class="emp"><div class="stack"><span class="tag" style="background:rgba(255,255,255,.12);color:#ffd98a;align-self:flex-start">' + T('For employers', 'नियोक्ताओं के लिए') + '</span><h2 style="color:#fff">' + T('Hire people who have already shown they can do the job', 'ऐसे लोग रखें जो काम करके दिखा चुके हैं') + '</h2><p>' + T('Search tested candidates by city and score, see exactly where they are strong, and request their contact. Every certificate can be verified with its ID.', 'शहर और स्कोर से जाँचे हुए उम्मीदवार ढूँढें, उनकी ताक़त देखें, और संपर्क माँगें। हर सर्टिफ़िकेट ID से जाँचा जा सकता है।') + '</p><div class="row" style="justify-content:flex-start"><a class="btn b-s" href="#/employer">' + T('Register your business', 'बिज़नेस रजिस्टर करें') + '<small>' + T('free during launch', 'लॉन्च के दौरान फ़्री') + '</small></a><a class="btn b-l" href="#/verify">' + T('Verify a certificate', 'सर्टिफ़िकेट जाँचें') + '</a></div></div>' +
+    '<section class="sec"><div class="emp"><div class="stack"><span class="tag" style="background:rgba(255,255,255,.12);color:#ffd98a;align-self:flex-start">' + T('For employers', 'नियोक्ताओं के लिए') + '</span><h2 style="color:#fff">' + T('Hire people who have already shown they can do the job', 'ऐसे लोग रखें जो काम करके दिखा चुके हैं') + '</h2><p>' + T('See tested salesmen ranked against everyone tested in your town. Filter by city, experience and rank (top 10%, 25%), see exactly where each is strong, and request their contact. Every certificate can be verified with its ID.', 'अपने शहर के सभी टेस्ट हुए लोगों में रैंक के साथ सेल्समैन देखें। शहर, अनुभव और रैंक (टॉप 10%, 25%) से छाँटें, हर एक की ताक़त देखें, और संपर्क माँगें। हर सर्टिफ़िकेट ID से जाँचा जा सकता है।') + '</p><div class="row" style="justify-content:flex-start"><a class="btn b-s" href="#/employer">' + T('Register your business', 'बिज़नेस रजिस्टर करें') + '<small>' + T('free during launch', 'लॉन्च के दौरान फ़्री') + '</small></a><a class="btn b-l" href="#/verify">' + T('Verify a certificate', 'सर्टिफ़िकेट जाँचें') + '</a></div></div>' +
     '<div class="anon"><div class="row"><b>C-4F2A91 · Tinsukia, Assam</b><span class="pill g">82 · ' + T('Excellent', 'बहुत बढ़िया') + '</span></div>' + [['reading', 80], ['needs', 86], ['honesty', 100]].map(([k, v]) => bar(k, v)).join('') + '<div class="note" style="color:#5b6676">' + T('Expects ₹12,000 · Hindi, Assamese · Available now', 'अपेक्षित ₹12,000 · हिंदी, असमिया · अभी उपलब्ध') + '</div><span class="pill" style="align-self:flex-start">' + T('Sample', 'नमूना') + '</span></div></div></section>' +
 
     '<section class="sec"><h2>' + T('Questions', 'सवाल') + '</h2><div class="faq">' +
     faq(T('Does SkillPakka promise me a job?', 'क्या SkillPakka नौकरी की गारंटी देता है?'), T('No. SkillPakka gives you a skill test and a certificate. Employers on SkillPakka can find you and contact you, but we never promise a job, and nobody from SkillPakka will ask you for more money for a job.', 'नहीं। SkillPakka टेस्ट और सर्टिफ़िकेट देता है। नियोक्ता आपको ढूँढ कर संपर्क कर सकते हैं, पर हम नौकरी का वादा नहीं करते, और नौकरी के नाम पर कोई और पैसा नहीं माँगेगा।')) +
     faq(T('What does the ₹99 cover?', '₹99 में क्या मिलता है?'), T('One full test attempt and your certificate, which stays online for employers to verify. Your UPI app keeps the payment receipt.', 'एक पूरा टेस्ट और आपका सर्टिफ़िकेट, जिसे नियोक्ता ऑनलाइन जाँच सकते हैं।')) +
     faq(T('Who can see my phone number?', 'मेरा नंबर कौन देख सकता है?'), T('Only verified businesses that you have allowed to contact you, after SkillPakka approves their request. You can hide your profile or delete your account any time.', 'सिर्फ़ जाँचे हुए बिज़नेस, आपकी सहमति और हमारी मंज़ूरी के बाद। आप कभी भी प्रोफ़ाइल छिपा या अकाउंट मिटा सकते हैं।')) +
+    faq(T('How is my rank worked out?', 'मेरी रैंक कैसे तय होती है?'), T('Your best score is compared with everyone who took the same test in your town, your state and all India. "Top 10%" means you scored higher than 90% of them. A rank shows only once at least 30 people are in that group, so it is fair.', 'आपका सबसे अच्छा स्कोर आपके शहर, राज्य और पूरे भारत में उसी टेस्ट को देने वालों से मिलाया जाता है। "टॉप 10%" मतलब आपने 90% लोगों से ज़्यादा स्कोर किया। रैंक तभी दिखती है जब उस समूह में कम से कम 30 लोग हों।')) +
     faq(T('Can I take the test again?', 'क्या दोबारा टेस्ट दे सकते हैं?'), T('Yes, after 30 days, with a new ₹99 attempt. Employers see your best score with its date.', 'हाँ, 30 दिन बाद, ₹99 देकर। नियोक्ता आपका सबसे अच्छा स्कोर तारीख़ के साथ देखते हैं।')) +
     faq(T('My internet stopped during the test. What now?', 'टेस्ट के बीच इंटरनेट बंद हो गया?'), T('Open the test again from your account. You can restart up to 2 times with the same customers.', 'अपने खाते से टेस्ट फिर खोलें। आप 2 बार तक दोबारा शुरू कर सकते हैं।')) +
     '</div></section>';
