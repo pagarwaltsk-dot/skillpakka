@@ -528,6 +528,42 @@ async function doSearch() {
 }
 
 /* ---------- owner panel ---------- */
+function peopleRows(P) {
+  const q = (S.pq || '').toLowerCase().trim(), list = (P && P.candidates) || [];
+  return q ? list.filter((c) => [c.name, c.phone, c.city, c.state, c.code].join(' ').toLowerCase().includes(q)) : list;
+}
+function testCell(t) {
+  if (!t) return '<span class="note">Not started</span>';
+  if (t.status === 'done') return '<b>' + t.score + '</b>/100' + (t.cert_id ? ' · <a href="#/c/' + esc(t.cert_id) + '">' + esc(t.cert_id) + '</a>' : '');
+  return esc(t.status === 'started' ? 'In progress' : t.status === 'paid' ? 'Ready, not started' : t.status);
+}
+function peopleCard(P) {
+  if (!P) return '';
+  const rows = peopleRows(P), np = P.no_profile || [];
+  const tel = (p) => p ? '<a href="tel:+' + esc(p) + '">' + esc(contactOf(p)) + '</a>' : '—';
+  return '<div class="card stack"><div class="row"><h2>Registered candidates (' + (P.candidates || []).length + ')</h2><button class="btn b-l" style="min-height:40px" data-a="peoplecsv">Download list (CSV)</button></div>' +
+    '<div><label for="pq">Search name, mobile, city or code</label><input id="pq" value="' + esc(S.pq || '') + '" placeholder="e.g. Tinsukia or 98765"></div>' +
+    '<div class="scroll"><table id="ptab"><thead><tr><th>Name</th><th>Mobile</th><th>City</th><th>Exp.</th><th>Expects</th><th>Languages</th><th>Test</th><th>Joined</th></tr></thead><tbody>' +
+    (rows.length ? rows.map((c) => '<tr><td><b>' + esc(c.name) + '</b><div class="note">' + esc(c.code) + (c.visible ? '' : ' · hidden') + '</div></td><td>' + tel(c.phone) + '</td><td>' + esc(c.city) + ', ' + esc(c.state) + '</td><td>' + (c.experience_years == null ? '—' : c.experience_years + ' yr') + '</td><td>' + (c.expected_salary ? rupee(c.expected_salary) : '—') + '</td><td>' + esc(c.languages || '—') + '</td><td>' + testCell(c.test) + '</td><td>' + fmtDate(c.joined) + '</td></tr>').join('') : '<tr><td colspan="8" class="note">' + (S.pq ? 'No match.' : 'No one has filled a profile yet.') + '</td></tr>') +
+    '</tbody></table></div>' +
+    '<h3 style="margin-top:8px">Signed up but no profile yet (' + np.length + ')</h3><p class="note">They created an account but did not fill their details. A short call can help them finish.</p>' +
+    (np.length ? '<div class="scroll"><table><thead><tr><th>Mobile</th><th>Signed up</th><th>Last seen</th></tr></thead><tbody>' + np.map((u) => '<tr><td>' + (/^\d+$/.test(String(u.phone)) ? tel(String(u.phone)) : esc(u.phone || '—')) + '</td><td>' + fmtDate(u.joined) + '</td><td>' + (u.last_seen ? fmtDate(u.last_seen) : '—') + '</td></tr>').join('') + '</tbody></table></div>' : '<p class="note">None.</p>') + '</div>';
+}
+document.addEventListener('input', (e) => {
+  if (!e.target || e.target.id !== 'pq') return;
+  S.pq = e.target.value; const q = S.pq.toLowerCase().trim();
+  document.querySelectorAll('#ptab tbody tr').forEach((tr) => { tr.style.display = !q || tr.textContent.toLowerCase().includes(q) ? '' : 'none'; });
+});
+function peopleCsv() {
+  const P = S.admin && S.admin.people; if (!P) return;
+  const q = (v) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+  const lines = [['Name', 'Mobile', 'City', 'State', 'Experience (yrs)', 'Expected salary', 'Languages', 'Test status', 'Score', 'Certificate', 'Joined'].map(q).join(',')];
+  for (const c of peopleRows(P)) lines.push([c.name, c.phone ? '+' + c.phone : '', c.city, c.state, c.experience_years, c.expected_salary, c.languages, c.test ? c.test.status : 'not started', c.test && c.test.score, c.test && c.test.cert_id, (c.joined || '').slice(0, 10)].map(q).join(','));
+  for (const u of P.no_profile || []) lines.push(['(no profile)', /^\d+$/.test(u.phone) ? '+' + u.phone : u.phone, '', '', '', '', '', 'no profile', '', '', (u.joined || '').slice(0, 10)].map(q).join(','));
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv' }));
+  a.download = 'SkillPakka registered ' + new Date().toISOString().slice(0, 10) + '.csv'; a.click();
+}
 function vAdmin() {
   if (!S.session) return needLogin('#/admin');
   if (S.me && !S.me.admin) return '<div class="pg"><h1>Owner panel</h1><div class="card"><p>' + esc(errText('not_admin')) + '</p></div></div>';
@@ -537,6 +573,7 @@ function vAdmin() {
   const pend = A.employers.filter((e) => e.status === 'pending'), req = A.unlocks.filter((u) => u.status === 'requested');
   return '<div class="pg adm" style="max-width:1100px"><div class="row"><h1>Owner panel</h1><button class="btn b-l" data-a="adminref">Refresh</button></div>' +
     '<div class="res" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">' + [['Candidates', A.candidates], ['Employers', A.employers.length], ['Paid (recent)', rupee(A.paid_total / 100)], ['Free used', (A.free_used || 0) + ' / ' + (A.free_total || 0)], ['Waiting approvals', pend.length + req.length + (A.upi_pending || []).length]].map(([k, v]) => '<div class="rc"><span class="note">' + k + '</span><div class="big">' + esc(v) + '</div></div>').join('') + '</div>' +
+    peopleCard(A.people) +
     '<div class="card stack"><h2>Set a new password for a user</h2><p class="note">For someone who forgot their password. Check it is really them (call the number) before you do this.</p><div class="filters"><div><label for="rp_ph">Mobile number</label><input id="rp_ph" type="tel" inputmode="numeric" maxlength="10" placeholder="98765 43210"></div><div><label for="rp_pw">New password (6+ characters)</label><input id="rp_pw" type="text" maxlength="72"></div><button class="btn b-g" data-a="resetpw">Set password</button></div>' + (S.rpMsg ? '<p class="note" role="status">' + esc(S.rpMsg) + '</p>' : '') + '</div>' +
     '<div class="card stack" style="border-color:var(--s)"><h2>UPI payments to check</h2><p class="note">Check each UTR in your bank app for ₹99 before approving. Approving unlocks the candidate\'s test.</p>' + ((A.upi_pending || []).length ? A.upi_pending.map((u) => '<div class="row"><div><b>' + esc(u.name) + '</b> · ' + esc(u.city) + ' · ' + esc(contactOf(u.contact)) + '<div>UTR <b style="font-family:monospace;font-size:16px">' + esc(u.utr) + '</b> · ' + rupee(u.amount / 100) + '</div><div class="note">' + new Date(u.created_at).toLocaleString('en-IN') + '</div></div><span><button class="btn b-g" style="min-height:40px" data-a="pay_ok" data-v="' + esc(u.id) + '">Approve</button> <button class="btn b-l" style="min-height:40px" data-a="pay_no" data-v="' + esc(u.id) + '">Not received</button></span></div>').join('') : '<p class="note">None waiting.</p>') + '</div>' +
     '<div class="card stack"><h2>Contact requests to approve</h2>' + (req.length ? req.map((u) => '<div class="row"><div><b>' + esc(u.business) + '</b> wants <b>' + esc(u.code) + '</b><div class="note">' + fmtDate(u.created_at) + '</div></div><span><button class="btn b-g" style="min-height:40px" data-a="unl_ok" data-v="' + esc(u.id) + '">Approve</button> <button class="btn b-l" style="min-height:40px" data-a="unl_no" data-v="' + esc(u.id) + '">Reject</button></span></div>').join('') : '<p class="note">None waiting.</p>') + '</div>' +
@@ -608,6 +645,7 @@ document.addEventListener('click', async (e) => {
   if (a === 'pay') return pay();
   if (a === 'recover') return recover();
   if (a === 'upisubmit') return upiSubmit();
+  if (a === 'peoplecsv') return peopleCsv();
   if (a === 'resetpw') {
     const ph = (document.getElementById('rp_ph').value || '').replace(/\D/g, '').slice(-10), pw = document.getElementById('rp_pw').value || '';
     if (!/^\d{10}$/.test(ph) || pw.length < 6) { S.rpMsg = 'Enter a 10-digit number and a password of 6+ characters.'; return render(); }
