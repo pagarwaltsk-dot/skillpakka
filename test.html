@@ -985,7 +985,7 @@ function aiSpeak(text, who, en) {
     .then((j) => { if (!j.url && j.reason === 'cap') AIV.off = true; return j.url || null; })
     .catch(() => null));
   AIV.q = AIV.q.then(() => urlP).then((url) => {
-    if (g !== AIV.gen || !S.voice || S.cust !== cu || S.screen !== 'play') return;
+    if (g !== AIV.gen || !S.voice || S.cust !== cu || S.screen !== 'play' || S.phase === 'done') return;
     if (!url) { delete AIV.cache[k]; deviceSpeak(text, who, en); return; }
     return new Promise((res) => {
       const a = aiEl(); if (!a) { deviceSpeak(text, who, en); return res(); }
@@ -1002,7 +1002,7 @@ function speak(text, who, en) {
   deviceSpeak(text, who, en);
 }
 function deviceSpeak(text, who, en) {
-  if (!S.voice || !text || S.screen !== 'play') return;
+  if (!S.voice || !text || S.screen !== 'play' || S.phase === 'done') return;
   try {
     const ss = window.speechSynthesis; if (!ss) return;
     const u = new SpeechSynthesisUtterance(text.replace(/\s*\.\.\.\s*/g, ', ')); u.lang = en ? 'en-IN' : 'hi-IN';
@@ -1515,6 +1515,7 @@ function endFinal(kind) {
   done({ outcome: kind, read: map[2], rows });
 }
 function done(r) {
+  hush(); // the deal is over: stop the customer's voice straight away
   const c = S.cust;
   if (c.pitchHits) r.rows.push(['Pitch matched what they needed', 10 * c.pitchHits]);
   if ((c.pitchTrue || 0) > (c.pitchHits || 0)) r.rows.push(['Other good features mentioned', 3 * Math.min(3, c.pitchTrue - c.pitchHits)]);

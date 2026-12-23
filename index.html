@@ -261,8 +261,11 @@ const PHONE_DOMAIN = 'm.skillpakka.com'; // sign-in ID only: no email is ever se
 const phoneEmail = (d) => '91' + d + '@' + PHONE_DOMAIN;
 function vLogin(next) {
   const o = S.otp, up = o.step === 'up';
-  return '<div class="pg"><h1>' + (up ? T('Create your account', 'अकाउंट बनाएँ') : T('Sign in', 'साइन इन')) + '</h1><p class="note">' + T('Use your mobile number and a password you choose. No OTP needed.', 'अपना मोबाइल नंबर और अपना चुना हुआ पासवर्ड। OTP की ज़रूरत नहीं।') + '</p>' +
+  if (!o.who) o.who = store.get('sp-next') === '#/employer' ? 'biz' : 'job';
+  const whoBtn = (k, en, hi, sub, subHi) => '<button class="btn ' + (o.who === k ? 'b-g' : 'b-l') + '" style="flex:1;min-width:140px" data-a="who" data-v="' + k + '">' + T(en, hi) + '<small>' + T(sub, subHi) + '</small></button>';
+  return '<div class="pg"><h1>' + (up ? (o.who === 'biz' ? T('Create a business account', 'बिज़नेस अकाउंट बनाएँ') : T('Create your account', 'अकाउंट बनाएँ')) : T('Sign in', 'साइन इन')) + '</h1><p class="note">' + T('Use your mobile number and a password you choose. No OTP needed.', 'अपना मोबाइल नंबर और अपना चुना हुआ पासवर्ड। OTP की ज़रूरत नहीं।') + '</p>' +
     '<div class="card stack">' +
+    (up ? '<div><label>' + T('I want to', 'मैं चाहता/चाहती हूँ') + '</label><div class="row" style="gap:10px;flex-wrap:wrap">' + whoBtn('job', 'Get tested', 'टेस्ट देना', 'I am looking for work', 'मुझे काम चाहिए') + whoBtn('biz', 'Hire staff', 'स्टाफ़ रखना', 'I own a shop or business', 'मेरी दुकान/बिज़नेस है') + '</div></div>' : '') +
     '<div><label for="ph">' + T('Mobile number', 'मोबाइल नंबर') + '</label><div class="row" style="gap:8px;flex-wrap:nowrap"><span style="font-weight:700">+91</span><input id="ph" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="10" placeholder="98765 43210" value="' + esc(o.phone) + '"></div></div>' +
     '<div><label for="pw">' + T('Password', 'पासवर्ड') + (up ? ' <span class="note">(' + T('at least 6 characters', 'कम से कम 6 अक्षर') + ')</span>' : '') + '</label><input id="pw" type="password" autocomplete="' + (up ? 'new-password' : 'current-password') + '" maxlength="72"></div>' +
     (up ? '<div><label for="pw2">' + T('Password again', 'पासवर्ड दोबारा') + '</label><input id="pw2" type="password" autocomplete="new-password" maxlength="72"></div>' : '') +
@@ -288,9 +291,10 @@ async function sendOtp() {
   if (/invalid login/i.test(m)) { S.err = T('Wrong mobile number or password. New here? Create an account.', 'नंबर या पासवर्ड गलत है। नए हैं? अकाउंट बनाएँ।'); return render(); }
   if (r.error) { S.err = T('Could not continue: ', 'आगे नहीं बढ़ सके: ') + m; return render(); }
   if (!r.data.session) { S.err = T('Account created. Please sign in.', 'अकाउंट बन गया। साइन इन करें।'); S.otp.step = 'in'; return render(); }
-  S.session = r.data.session; S.otp = { step: 'in', phone: '' };
+  S.session = r.data.session; const who = S.otp.who; S.otp = { step: 'in', phone: '' };
   await loadMe(true);
-  const next = store.get('sp-next') || '#/me'; store.set('sp-next', '');
+  let next = store.get('sp-next') || '#/me'; store.set('sp-next', '');
+  if (up) next = who === 'biz' ? '#/employer' : (next === '#/employer' ? '#/get' : next);
   go(next);
 }
 async function verifyOtp() {
@@ -418,7 +422,9 @@ function vMe() {
   if (!S.session) return needLogin('#/me');
   const me = S.me; if (!me) return loading();
   if (!me.candidate && me.employer) return (go('#/employer'), loading());
-  if (!me.candidate) return (go('#/get'), loading());
+  if (!me.candidate) return '<div class="pg"><h1>' + T('Welcome to SkillPakka', 'SkillPakka में स्वागत है') + '</h1><p class="note">' + T('What would you like to do?', 'आप क्या करना चाहते हैं?') + '</p><div class="steps">' +
+    '<a class="card stack" style="text-decoration:none" href="#/get"><h2>🛒 ' + T('Get tested', 'टेस्ट दें') + '</h2><p>' + T('I am looking for work. Take the salesman test, get a score, rank and certificate.', 'मुझे काम चाहिए। सेल्समैन टेस्ट दें, स्कोर, रैंक और सर्टिफ़िकेट पाएँ।') + '</p><span class="btn b-s">' + T('Fill my details', 'मेरी जानकारी भरें') + '</span></a>' +
+    '<a class="card stack" style="text-decoration:none" href="#/employer"><h2>🏪 ' + T('Hire staff', 'स्टाफ़ रखें') + '</h2><p>' + T('I own a shop or business. See tested salesmen with their scores and ranks.', 'मेरी दुकान/बिज़नेस है। टेस्ट हुए सेल्समैन उनके स्कोर और रैंक के साथ देखें।') + '</p><span class="btn b-g">' + T('Register my business', 'बिज़नेस रजिस्टर करें') + '</span></a></div></div>';
   const c = me.candidate, done = (me.attempts || []).filter((t) => t.status === 'done'), open = openAttempt(me);
   if (S.editing) return '<div class="pg"><h1>' + T('Edit my details', 'जानकारी बदलें') + '</h1>' + profileForm(c) + '<button class="btn b-l" data-a="canceledit">' + T('Cancel', 'रद्द करें') + '</button></div>';
   return '<div class="pg"><h1>' + T('Namaste', 'नमस्ते') + ', ' + esc(c.name.split(' ')[0]) + '</h1>' +
@@ -478,7 +484,7 @@ function vVerify() {
 
 /* ---------- employer ---------- */
 function vEmployer() {
-  if (!S.session) return '<div class="pg"><span class="tag">' + T('For employers', 'नियोक्ताओं के लिए') + '</span><h1>' + T('Find staff who have proven their skill', 'हुनर साबित कर चुके लोग ढूँढें') + '</h1><div class="card stack"><p>' + T('Sign in with your mobile number. After a quick check of your business, you can search tested candidates and request their contact. Free during our launch.', 'अपने मोबाइल नंबर से साइन इन करें। बिज़नेस की जाँच के बाद आप उम्मीदवार खोज सकते हैं। लॉन्च के दौरान फ़्री।') + '</p><a class="btn b-g" href="#/login" data-a="empsignin">' + T('Sign in as employer', 'नियोक्ता के रूप में साइन इन') + '</a></div></div>';
+  if (!S.session) return '<div class="pg"><span class="tag">' + T('For employers', 'नियोक्ताओं के लिए') + '</span><h1>' + T('Find staff who have proven their skill', 'हुनर साबित कर चुके लोग ढूँढें') + '</h1><div class="card stack"><p>' + T('Sign in with your mobile number. After a quick check of your business, you can search tested candidates and request their contact. Free during our launch.', 'अपने मोबाइल नंबर से साइन इन करें। बिज़नेस की जाँच के बाद आप उम्मीदवार खोज सकते हैं। लॉन्च के दौरान फ़्री।') + '</p><a class="btn b-g" href="#/login" data-a="empsignin">' + T('Create business account or sign in', 'बिज़नेस अकाउंट बनाएँ या साइन इन करें') + '</a></div></div>';
   const me = S.me; if (!me) return loading();
   const e = me.employer;
   if (!e || S.editing) return '<div class="pg"><h1>' + T('Your business', 'आपका बिज़नेस') + '</h1><div class="card stack"><p class="note">' + T('We check every business before it can see candidates, to keep job seekers safe from fake offers.', 'नौकरी ढूँढने वालों को फ़र्ज़ी ऑफ़र से बचाने के लिए हम हर बिज़नेस की जाँच करते हैं।') + '</p>' +
@@ -633,11 +639,12 @@ document.addEventListener('click', async (e) => {
   const a = el.dataset.a, v = el.dataset.v;
   if (el.tagName === 'INPUT') return;
   if (a === 'lang') { S.lang = S.lang === 'hi' ? 'en' : 'hi'; store.set('sp-lang', S.lang); document.documentElement.lang = S.lang; return render(); }
-  if (a === 'empsignin') { store.set('sp-next', '#/employer'); return; }
+  if (a === 'empsignin') { store.set('sp-next', '#/employer'); S.otp.who = 'biz'; S.otp.step = 'up'; return; }
   e.preventDefault();
   if (a === 'sendotp') return sendOtp();
   if (a === 'sendotp2') return sendOtp(true);
   if (a === 'verifyotp') return verifyOtp();
+  if (a === 'who') { S.otp.who = v; return render(); }
   if (a === 'otpback') { S.otp.step = S.otp.step === 'up' ? 'in' : 'up'; S.err = ''; return render(); }
   if (a === 'savecand') return saveCand();
   if (a === 'editprof') { S.editing = true; return render(); }
