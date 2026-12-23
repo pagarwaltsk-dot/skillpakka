@@ -630,6 +630,10 @@ function render() {
   else if (r === 'admin') h = vAdmin();
   else if (['terms', 'privacy', 'refund', 'contact'].includes(r)) h = vLegal(r);
   else h = vHome();
+  // every signed-in page except the candidate dashboard (which has its own) gets a sign-out line
+  if (S.session && ['employer', 'admin', 'get', 'me'].includes(r) && !h.includes('data-a="signout"')) {
+    h += '<p class="note" style="text-align:center;margin:8px 16px 28px">' + (S.me && r !== 'get' ? T('Signed in as', 'साइन इन') + ' ' + esc(contactOf(S.me.phone)) + ' · ' : '') + '<button class="btn b-l" style="min-height:36px;padding:4px 14px;font-size:14px" data-a="signout">' + T('Sign out', 'साइन आउट') + '</button></p>';
+  }
   $app.innerHTML = h;
   document.title = 'SkillPakka' + (r === 'c' && S.cert && S.cert.data ? ' certificate · ' + S.cert.data.name : r === 'employer' ? ' for employers' : '');
 }
