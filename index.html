@@ -81,6 +81,9 @@ input,select,textarea{width:100%;font-size:16px;padding:12px 13px;border-radius:
 
 <style>
 .hero{background:var(--g);color:#fff}
+.offer{background:var(--s);color:var(--navy);text-align:center;font-weight:700;padding:10px 14px;font-size:15px}
+.offer b{font-family:'Baloo 2',sans-serif;font-size:19px}
+.offer .meter{display:inline-block;vertical-align:middle;width:120px;height:9px;background:rgba(19,35,58,.18);border-radius:9px;margin:0 8px;overflow:hidden}.offer .meter i{display:block;height:100%;background:var(--navy)}
 .hero .in{max-width:1180px;margin:0 auto;padding:32px 16px 36px;display:grid;gap:26px;align-items:center}
 @media(min-width:900px){.hero .in{grid-template-columns:1.05fr .95fr;padding:56px 16px}}
 .hero h1{font-size:clamp(40px,9vw,64px);color:#fff}
@@ -154,7 +157,7 @@ const SKILLS = { reading: ['Reading customers', 'ग्राहक को स�
 const sb = window.supabase ? window.supabase.createClient(SUPA.url, SUPA.key) : null;
 const $app = document.getElementById('app');
 const store = { get: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
-const S = { lang: store.get('sp-lang') || ((navigator.language || '').startsWith('hi') ? 'hi' : 'en'), session: null, me: null, cfg: null, busy: false, msg: '', err: '', otp: { step: 'phone', phone: '' }, search: { state: '', city: '', min: '0', band: '', top: '100' }, results: null, admin: null, cert: null };
+const S = { lang: store.get('sp-lang') || ((navigator.language || '').startsWith('hi') ? 'hi' : 'en'), session: null, me: null, cfg: null, busy: false, msg: '', err: '', otp: { step: 'up', phone: '' }, search: { state: '', city: '', min: '0', band: '', top: '100' }, results: null, admin: null, cert: null };
 const T = (en, hi) => (S.lang === 'hi' && hi ? hi : en);
 const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const rupee = (n) => '₹' + Number(n || 0).toLocaleString('en-IN');
@@ -182,6 +185,8 @@ const ERR = {
   not_admin: ['This page is only for the SkillPakka owner.', ''],
   bad_utr: ['Enter the 12-digit UTR / UPI reference number from your payment.', 'पेमेंट का 12 अंकों का UTR / UPI रेफ़रेंस नंबर डालें।'],
   utr_used: ['This UTR number has already been submitted.', 'यह UTR नंबर पहले ही जमा हो चुका है।'],
+  free_used: ['The free test is for your first test only. Further tests are ₹99.', 'फ़्री टेस्ट सिर्फ़ पहले टेस्ट के लिए है। आगे के टेस्ट ₹99 के हैं।'],
+  free_over: ['All free certificates have been claimed. The test is now ₹99.', 'सारे फ़्री सर्टिफ़िकेट ले लिए गए। अब टेस्ट ₹99 का है।'],
   retest_wait: ['You can take the test again 30 days after your last one.', 'पिछले टेस्ट के 30 दिन बाद दोबारा दे सकते हैं।'],
   profile_first: ['Please fill in your details first.', 'पहले अपनी जानकारी भरें।'],
 };
@@ -218,12 +223,12 @@ const sampleCert = () => '<div class="cert" aria-label="Sample certificate"><div
   '<div class="meta"><span>ID SP-7K3Q9XAB</span><span>' + T('Sample certificate', 'नमूना सर्टिफ़िकेट') + '</span></div></div>';
 const bar = (k, v) => '<div class="bar"><span>' + esc(T(SKILLS[k][0], SKILLS[k][1])) + '</span><div class="t"><i style="width:' + v + '%"></i></div><b>' + v + '</b></div>';
 function vHome() {
-  return '<section class="hero"><div class="in"><div>' +
+  return offerBar() + '<section class="hero"><div class="in"><div>' +
     '<span class="tag" style="background:rgba(255,255,255,.15);color:#fff">' + T('Skill-based hiring for frontline jobs', 'काम आधारित भर्ती') + '</span>' +
     '<h1 style="margin-top:12px">' + T('Prove your skill.<br>Know your rank.', 'हुनर दिखाओ।<br>रैंक पाओ।') + '</h1>' +
     (S.lang === 'hi' ? '' : '<p class="hi">Hunar dikhao, rank pao.</p>') +
     '<p class="lead">' + T('No CV needed. Serve customers in a real-work test on your phone, get a score out of 100, see your rank in your town, and show a certificate anyone can verify in seconds.', 'CV की ज़रूरत नहीं। फ़ोन पर असली काम जैसा टेस्ट दो, 100 में से स्कोर पाओ, अपने शहर में अपनी रैंक देखो, और ऐसा सर्टिफ़िकेट दिखाओ जिसे कोई भी जाँच सके।') + '</p>' +
-    '<div class="cta"><a class="btn b-s" href="#/get">' + T('Take the salesman test', 'सेल्समैन टेस्ट दें') + '<small>₹99 · ' + T('test + certificate', 'टेस्ट + सर्टिफ़िकेट') + '</small></a><a class="btn b-l" href="test.html#demo" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.5)">' + T('Try a free demo', 'फ़्री डेमो खेलें') + '<small>' + T('3 customers, 2 minutes', '3 ग्राहक, 2 मिनट') + '</small></a></div>' +
+    '<div class="cta"><a class="btn b-s" href="#/get">' + T('Take the salesman test', 'सेल्समैन टेस्ट दें') + '<small>' + (freeOn() ? T('FREE for the first ' + S.cfg.free.total.toLocaleString('en-IN'), 'पहले ' + S.cfg.free.total.toLocaleString('en-IN') + ' के लिए फ़्री') : '₹99') + ' · ' + T('test + certificate', 'टेस्ट + सर्टिफ़िकेट') + '</small></a><a class="btn b-l" href="test.html#demo" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.5)">' + T('Try a free demo', 'फ़्री डेमो खेलें') + '<small>' + T('3 customers, 2 minutes', '3 ग्राहक, 2 मिनट') + '</small></a></div>' +
     '<div class="trust"><span>✓ ' + T('Pay by any UPI app', 'किसी भी UPI ऐप से पेमेंट') + '</span><span>✓ ' + T('Hindi, Hinglish or English', 'हिंदी, हिंग्लिश या अंग्रेज़ी') + '</span><span>✓ ' + T('Your number stays private', 'आपका नंबर सुरक्षित') + '</span></div>' +
     '</div>' + sampleCert() + '</div></section>' +
 
@@ -252,24 +257,41 @@ function vHome() {
 const faq = (q, a) => '<details><summary>' + esc(q) + '</summary><p>' + esc(a) + '</p></details>';
 
 /* ---------- sign in ---------- */
+const PHONE_DOMAIN = 'm.skillpakka.com'; // sign-in ID only: no email is ever sent to these addresses
+const phoneEmail = (d) => '91' + d + '@' + PHONE_DOMAIN;
 function vLogin(next) {
-  const o = S.otp;
-  return '<div class="pg"><h1>' + T('Sign in with your email', 'ईमेल से साइन इन') + '</h1><p class="note">' + T('We email you a sign-in link. No password needed.', 'हम ईमेल पर साइन-इन लिंक भेजेंगे। पासवर्ड की ज़रूरत नहीं।') + '</p>' +
-    '<div class="card stack">' + (o.step === 'phone'
-      ? '<div><label for="ph">' + T('Email address', 'ईमेल पता') + '</label><input id="ph" type="email" inputmode="email" autocomplete="email" maxlength="120" placeholder="you@gmail.com" value="' + esc(o.phone) + '"></div><button class="btn b-g" data-a="sendotp"' + (S.busy ? ' disabled' : '') + '>' + (S.busy ? T('Sending…', 'भेज रहे हैं…') : T('Email me a sign-in link', 'साइन-इन लिंक भेजें')) + '</button>'
-      : '<p style="font-size:18px">📧 ' + T('We sent a sign-in link to', 'साइन-इन लिंक भेजा गया') + ' <b>' + esc(o.phone) + '</b>.</p><p>' + T('Open that email on this phone or computer and tap the link. You will come back here signed in. Check spam if you do not see it.', 'उसी फ़ोन/कंप्यूटर पर ईमेल खोलें और लिंक दबाएँ। आप साइन इन होकर यहीं लौट आएँगे। न दिखे तो स्पैम देखें।') + '</p><div class="row" style="justify-content:flex-start"><button class="btn b-l" data-a="otpback">' + T('Change email', 'ईमेल बदलें') + '</button><button class="btn b-l" data-a="sendotp2"' + (S.busy ? ' disabled' : '') + '>' + T('Send again', 'फिर भेजें') + '</button></div>') +
-    (S.err ? '<div class="err" role="alert">' + esc(S.err) + '</div>' : '') + '</div>' +
-    '<p class="note">' + T('By signing in you agree to our', 'साइन इन करके आप सहमत हैं हमारी') + ' <a href="#/terms">' + T('Terms', 'शर्तों') + '</a> ' + T('and', 'और') + ' <a href="#/privacy">' + T('Privacy policy', 'प्राइवेसी नीति') + '</a>.</p></div>';
+  const o = S.otp, up = o.step === 'up';
+  return '<div class="pg"><h1>' + (up ? T('Create your account', 'अकाउंट बनाएँ') : T('Sign in', 'साइन इन')) + '</h1><p class="note">' + T('Use your mobile number and a password you choose. No OTP needed.', 'अपना मोबाइल नंबर और अपना चुना हुआ पासवर्ड। OTP की ज़रूरत नहीं।') + '</p>' +
+    '<div class="card stack">' +
+    '<div><label for="ph">' + T('Mobile number', 'मोबाइल नंबर') + '</label><div class="row" style="gap:8px;flex-wrap:nowrap"><span style="font-weight:700">+91</span><input id="ph" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="10" placeholder="98765 43210" value="' + esc(o.phone) + '"></div></div>' +
+    '<div><label for="pw">' + T('Password', 'पासवर्ड') + (up ? ' <span class="note">(' + T('at least 6 characters', 'कम से कम 6 अक्षर') + ')</span>' : '') + '</label><input id="pw" type="password" autocomplete="' + (up ? 'new-password' : 'current-password') + '" maxlength="72"></div>' +
+    (up ? '<div><label for="pw2">' + T('Password again', 'पासवर्ड दोबारा') + '</label><input id="pw2" type="password" autocomplete="new-password" maxlength="72"></div>' : '') +
+    '<button class="btn b-g" data-a="sendotp"' + (S.busy ? ' disabled' : '') + '>' + (S.busy ? T('Please wait…', 'रुकिए…') : up ? T('Create account', 'अकाउंट बनाएँ') : T('Sign in', 'साइन इन')) + '</button>' +
+    (S.err ? '<div class="err" role="alert">' + esc(S.err) + '</div>' : '') +
+    '<p class="note" style="margin:0">' + (up ? T('Already have an account?', 'पहले से अकाउंट है?') : T('New here?', 'नए हैं?')) + ' <button class="btn b-l" style="min-height:36px;padding:4px 12px;font-size:14px" data-a="otpback">' + (up ? T('Sign in', 'साइन इन') : T('Create an account', 'अकाउंट बनाएँ')) + '</button></p>' +
+    (up ? '' : '<p class="note" style="margin:0">' + T('Forgot your password? Contact us and we will set a new one for you.', 'पासवर्ड भूल गए? हमसे संपर्क करें, हम नया पासवर्ड सेट कर देंगे।') + ' <a href="#/contact">' + T('Contact', 'संपर्क') + '</a></p>') +
+    '</div><p class="note">' + T('By continuing you agree to our', 'आगे बढ़कर आप सहमत हैं हमारी') + ' <a href="#/terms">' + T('Terms', 'शर्तों') + '</a> ' + T('and', 'और') + ' <a href="#/privacy">' + T('Privacy policy', 'प्राइवेसी नीति') + '</a>.</p></div>';
 }
-async function sendOtp(again) {
-  const ph = again ? S.otp.phone : (document.getElementById('ph').value || '').trim().toLowerCase();
-  S.otp.phone = ph; S.err = '';
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(ph)) { S.err = T('Enter a valid email address.', 'सही ईमेल पता डालें।'); return render(); }
+async function sendOtp() {
+  const d = ((document.getElementById('ph') || {}).value || '').replace(/\D/g, '').replace(/^(91|0)(?=\d{10}$)/, '');
+  const pw = (document.getElementById('pw') || {}).value || '', up = S.otp.step === 'up';
+  S.otp.phone = d; S.err = '';
+  if (!/^[6-9]\d{9}$/.test(d)) { S.err = T('Enter your 10-digit mobile number.', '10 अंकों का मोबाइल नंबर डालें।'); return render(); }
+  if (pw.length < 6) { S.err = T('Password must be at least 6 characters.', 'पासवर्ड कम से कम 6 अक्षर का हो।'); return render(); }
+  if (up && pw !== ((document.getElementById('pw2') || {}).value || '')) { S.err = T('The two passwords do not match.', 'दोनों पासवर्ड एक जैसे नहीं हैं।'); return render(); }
   S.busy = true; render();
-  const { error } = await sb.auth.signInWithOtp({ email: ph, options: { shouldCreateUser: true, emailRedirectTo: location.origin + location.pathname } });
+  const email = phoneEmail(d);
+  let r = up ? await sb.auth.signUp({ email, password: pw, options: { data: { phone: '91' + d } } }) : await sb.auth.signInWithPassword({ email, password: pw });
   S.busy = false;
-  if (error) S.err = T('Could not send the code: ', 'कोड नहीं भेजा जा सका: ') + error.message; else S.otp.step = 'code';
-  render();
+  const m = (r.error && r.error.message) || '';
+  if (/already registered|already exists/i.test(m)) { S.otp.step = 'in'; S.err = T('This number already has an account. Please sign in.', 'इस नंबर का अकाउंट पहले से है। साइन इन करें।'); return render(); }
+  if (/invalid login/i.test(m)) { S.err = T('Wrong mobile number or password. New here? Create an account.', 'नंबर या पासवर्ड गलत है। नए हैं? अकाउंट बनाएँ।'); return render(); }
+  if (r.error) { S.err = T('Could not continue: ', 'आगे नहीं बढ़ सके: ') + m; return render(); }
+  if (!r.data.session) { S.err = T('Account created. Please sign in.', 'अकाउंट बन गया। साइन इन करें।'); S.otp.step = 'in'; return render(); }
+  S.session = r.data.session; S.otp = { step: 'in', phone: '' };
+  await loadMe(true);
+  const next = store.get('sp-next') || '#/me'; store.set('sp-next', '');
+  go(next);
 }
 async function verifyOtp() {
   const code = (document.getElementById('otp').value || '').replace(/\D/g, '');
@@ -279,7 +301,7 @@ async function verifyOtp() {
   const { data, error } = await sb.auth.verifyOtp({ email: S.otp.phone, token: code, type: 'email' });
   S.busy = false;
   if (error || !data.session) { S.err = T('That code did not work. Check it or send a new one.', 'कोड सही नहीं है। जाँचें या नया कोड भेजें।'); return render(); }
-  S.session = data.session; S.otp = { step: 'phone', phone: '' };
+  S.session = data.session; S.otp = { step: 'in', phone: '' };
   await loadMe(true);
   const next = store.get('sp-next') || '#/me'; store.set('sp-next', '');
   go(next);
@@ -328,11 +350,12 @@ function vGet() {
   if (done && days < 30) return '<div class="pg"><h1>' + T('You are certified', 'आप प्रमाणित हैं') + '</h1><div class="card stack"><p>' + T('Your latest score is', 'आपका ताज़ा स्कोर') + ' <b>' + done.score + '/100 (' + esc(done.level) + ')</b>. ' + T('You can take the test again after', 'दोबारा टेस्ट दे सकते हैं') + ' ' + (30 - days) + ' ' + T('more days.', 'दिन बाद।') + '</p><a class="btn b-g" href="#/c/' + esc(done.cert_id) + '">' + T('View my certificate', 'मेरा सर्टिफ़िकेट देखें') + '</a></div></div>';
   const ready = S.cfg && S.cfg.payments;
   return '<div class="pg"><span class="tag">' + T('Step 2 of 3', 'चरण 2 / 3') + '</span><h1>' + T('Salesman skill test', 'सेल्समैन स्किल टेस्ट') + '</h1>' +
-    '<div class="card stack"><div class="row"><div><b style="font-size:20px">' + T('Test + certificate', 'टेस्ट + सर्टिफ़िकेट') + '</b><div class="note">' + T('10 customers · about 15 minutes · one attempt', '10 ग्राहक · लगभग 15 मिनट · एक प्रयास') + '</div></div><b style="font-family:\'Baloo 2\',sans-serif;font-size:40px;color:var(--g)">₹99</b></div>' +
+    '<div class="card stack"><div class="row"><div><b style="font-size:20px">' + T('Test + certificate', 'टेस्ट + सर्टिफ़िकेट') + '</b><div class="note">' + T('10 customers · about 15 minutes · one attempt', '10 ग्राहक · लगभग 15 मिनट · एक प्रयास') + '</div></div>' + (me.free_ok ? '<span style="text-align:right"><s class="note" style="font-size:20px">₹99</s> <b style="font-family:\'Baloo 2\',sans-serif;font-size:40px;color:var(--g)">' + T('FREE', 'फ़्री') + '</b></span>' : '<b style="font-family:\'Baloo 2\',sans-serif;font-size:40px;color:var(--g)">₹99</b>') + '</div>' + (me.free_ok ? '<p class="note" style="margin:0">' + T('New Year 2027 offer: your first test and certificate are free. ' + S.cfg.free.left.toLocaleString('en-IN') + ' free places left.', 'नए साल 2027 का ऑफ़र: आपका पहला टेस्ट और सर्टिफ़िकेट फ़्री। ' + S.cfg.free.left.toLocaleString('en-IN') + ' फ़्री जगह बचीं।') + '</p>' : '') +
     '<ul style="margin:0;padding-left:20px"><li>' + T('Score out of 100 in five skills', '5 हुनर में 100 में से स्कोर') + '</li><li>' + T('Certificate with ID and QR code, shareable on WhatsApp', 'ID और QR कोड वाला सर्टिफ़िकेट, WhatsApp पर भेजें') + '</li><li>' + T('Employers can find your profile', 'नियोक्ता आपकी प्रोफ़ाइल देख सकते हैं') + '</li></ul>' +
     '<p class="note">' + T('SkillPakka does not promise a job. If the test fails to open after payment, contact us for a refund.', 'SkillPakka नौकरी का वादा नहीं करता। पेमेंट के बाद टेस्ट न खुले तो रिफ़ंड के लिए संपर्क करें।') + '</p>' +
     (S.err ? '<div class="err" role="alert">' + esc(S.err) + '</div>' : '') +
-    (S.cfg && S.cfg.razorpay ? '<button class="btn b-s" data-a="pay"' + (S.busy ? ' disabled' : '') + '>' + (S.busy ? T('Opening payment…', 'पेमेंट खुल रहा है…') : T('Pay ₹99 and start', '₹99 दें और शुरू करें')) + '<small>UPI · ' + T('cards', 'कार्ड') + ' · ' + T('net banking', 'नेट बैंकिंग') + '</small></button>' +
+    (me.free_ok ? '<button class="btn b-s" data-a="claimfree"' + (S.busy ? ' disabled' : '') + '>' + (S.busy ? T('Getting your test ready…', 'टेस्ट तैयार हो रहा है…') : T('Start my free test', 'मेरा फ़्री टेस्ट शुरू करें')) + '<small>' + T('No payment needed', 'कोई पेमेंट नहीं') + '</small></button>' :
+    S.cfg && S.cfg.razorpay ? '<button class="btn b-s" data-a="pay"' + (S.busy ? ' disabled' : '') + '>' + (S.busy ? T('Opening payment…', 'पेमेंट खुल रहा है…') : T('Pay ₹99 and start', '₹99 दें और शुरू करें')) + '<small>UPI · ' + T('cards', 'कार्ड') + ' · ' + T('net banking', 'नेट बैंकिंग') + '</small></button>' +
       (store.get('sp-order') ? '<button class="btn b-l" data-a="recover">' + T('I already paid', 'मैंने पेमेंट कर दिया') + '</button>' : '')
     : S.cfg && S.cfg.upi ? upiBox(me) : '<button class="btn b-s" disabled>' + T('Payments open soon', 'पेमेंट जल्द शुरू होगा') + '</button>') +
     '<a class="btn b-l" href="test.html#demo">' + T('Try the free demo first', 'पहले फ़्री डेमो खेलें') + '</a></div>' +
@@ -409,6 +432,12 @@ function vMe() {
     '<details><summary class="note">' + T('Delete my account', 'मेरा अकाउंट मिटाएँ') + '</summary><p class="note">' + T('This removes your profile, scores and certificates for good. Payments already made are not refunded.', 'इससे आपकी प्रोफ़ाइल, स्कोर और सर्टिफ़िकेट हमेशा के लिए हट जाएँगे।') + '</p><button class="btn b-bad" data-a="delme">' + T('Delete everything', 'सब मिटाएँ') + '</button></details></div>' +
     (me.admin ? '<a class="btn b-l" href="#/admin">Owner panel</a>' : '') + '</div>';
 }
+function freeOn() { return S.cfg && S.cfg.free && S.cfg.free.left > 0; }
+function offerBar() {
+  if (!freeOn()) return '';
+  const f = S.cfg.free, n = (x) => x.toLocaleString('en-IN');
+  return '<div class="offer"><b>' + T('New Year 2027 offer:', 'नए साल 2027 का ऑफ़र:') + '</b> ' + T('the first ' + n(f.total) + ' certificates are FREE', 'पहले ' + n(f.total) + ' सर्टिफ़िकेट फ़्री') + '<span class="meter" aria-hidden="true"><i style="width:' + Math.round(100 * f.left / f.total) + '%"></i></span>' + T(n(f.left) + ' left', n(f.left) + ' बचे') + '</div>';
+}
 const BANDL = { fresher: ['Freshers', 'फ़्रेशर'], '1-3': ['1–3 years experience', '1–3 साल अनुभव'], '3+': ['3+ years experience', '3+ साल अनुभव'] };
 function rankName(g) {
   if (g.key === 'india') return T('All India', 'पूरा भारत');
@@ -449,7 +478,7 @@ function vVerify() {
 
 /* ---------- employer ---------- */
 function vEmployer() {
-  if (!S.session) return '<div class="pg"><span class="tag">' + T('For employers', 'नियोक्ताओं के लिए') + '</span><h1>' + T('Find staff who have proven their skill', 'हुनर साबित कर चुके लोग ढूँढें') + '</h1><div class="card stack"><p>' + T('Sign in with your business email. After a quick verification of your business, you can search tested candidates and request their contact. Free during our launch.', 'अपने बिज़नेस ईमेल से साइन इन करें। बिज़नेस की जाँच के बाद आप उम्मीदवार खोज सकते हैं। लॉन्च के दौरान फ़्री।') + '</p><a class="btn b-g" href="#/login" data-a="empsignin">' + T('Sign in as employer', 'नियोक्ता के रूप में साइन इन') + '</a></div></div>';
+  if (!S.session) return '<div class="pg"><span class="tag">' + T('For employers', 'नियोक्ताओं के लिए') + '</span><h1>' + T('Find staff who have proven their skill', 'हुनर साबित कर चुके लोग ढूँढें') + '</h1><div class="card stack"><p>' + T('Sign in with your mobile number. After a quick check of your business, you can search tested candidates and request their contact. Free during our launch.', 'अपने मोबाइल नंबर से साइन इन करें। बिज़नेस की जाँच के बाद आप उम्मीदवार खोज सकते हैं। लॉन्च के दौरान फ़्री।') + '</p><a class="btn b-g" href="#/login" data-a="empsignin">' + T('Sign in as employer', 'नियोक्ता के रूप में साइन इन') + '</a></div></div>';
   const me = S.me; if (!me) return loading();
   const e = me.employer;
   if (!e || S.editing) return '<div class="pg"><h1>' + T('Your business', 'आपका बिज़नेस') + '</h1><div class="card stack"><p class="note">' + T('We check every business before it can see candidates, to keep job seekers safe from fake offers.', 'नौकरी ढूँढने वालों को फ़र्ज़ी ऑफ़र से बचाने के लिए हम हर बिज़नेस की जाँच करते हैं।') + '</p>' +
@@ -507,7 +536,8 @@ function vAdmin() {
   if (A.error) return '<div class="pg"><div class="err">' + esc(errText(A.error)) + '</div></div>';
   const pend = A.employers.filter((e) => e.status === 'pending'), req = A.unlocks.filter((u) => u.status === 'requested');
   return '<div class="pg adm" style="max-width:1100px"><div class="row"><h1>Owner panel</h1><button class="btn b-l" data-a="adminref">Refresh</button></div>' +
-    '<div class="res" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">' + [['Candidates', A.candidates], ['Employers', A.employers.length], ['Paid (recent)', rupee(A.paid_total / 100)], ['Waiting approvals', pend.length + req.length + (A.upi_pending || []).length]].map(([k, v]) => '<div class="rc"><span class="note">' + k + '</span><div class="big">' + esc(v) + '</div></div>').join('') + '</div>' +
+    '<div class="res" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">' + [['Candidates', A.candidates], ['Employers', A.employers.length], ['Paid (recent)', rupee(A.paid_total / 100)], ['Free used', (A.free_used || 0) + ' / ' + (A.free_total || 0)], ['Waiting approvals', pend.length + req.length + (A.upi_pending || []).length]].map(([k, v]) => '<div class="rc"><span class="note">' + k + '</span><div class="big">' + esc(v) + '</div></div>').join('') + '</div>' +
+    '<div class="card stack"><h2>Set a new password for a user</h2><p class="note">For someone who forgot their password. Check it is really them (call the number) before you do this.</p><div class="filters"><div><label for="rp_ph">Mobile number</label><input id="rp_ph" type="tel" inputmode="numeric" maxlength="10" placeholder="98765 43210"></div><div><label for="rp_pw">New password (6+ characters)</label><input id="rp_pw" type="text" maxlength="72"></div><button class="btn b-g" data-a="resetpw">Set password</button></div>' + (S.rpMsg ? '<p class="note" role="status">' + esc(S.rpMsg) + '</p>' : '') + '</div>' +
     '<div class="card stack" style="border-color:var(--s)"><h2>UPI payments to check</h2><p class="note">Check each UTR in your bank app for ₹99 before approving. Approving unlocks the candidate\'s test.</p>' + ((A.upi_pending || []).length ? A.upi_pending.map((u) => '<div class="row"><div><b>' + esc(u.name) + '</b> · ' + esc(u.city) + ' · ' + esc(contactOf(u.contact)) + '<div>UTR <b style="font-family:monospace;font-size:16px">' + esc(u.utr) + '</b> · ' + rupee(u.amount / 100) + '</div><div class="note">' + new Date(u.created_at).toLocaleString('en-IN') + '</div></div><span><button class="btn b-g" style="min-height:40px" data-a="pay_ok" data-v="' + esc(u.id) + '">Approve</button> <button class="btn b-l" style="min-height:40px" data-a="pay_no" data-v="' + esc(u.id) + '">Not received</button></span></div>').join('') : '<p class="note">None waiting.</p>') + '</div>' +
     '<div class="card stack"><h2>Contact requests to approve</h2>' + (req.length ? req.map((u) => '<div class="row"><div><b>' + esc(u.business) + '</b> wants <b>' + esc(u.code) + '</b><div class="note">' + fmtDate(u.created_at) + '</div></div><span><button class="btn b-g" style="min-height:40px" data-a="unl_ok" data-v="' + esc(u.id) + '">Approve</button> <button class="btn b-l" style="min-height:40px" data-a="unl_no" data-v="' + esc(u.id) + '">Reject</button></span></div>').join('') : '<p class="note">None waiting.</p>') + '</div>' +
     '<div class="card stack"><h2>Businesses</h2><div class="scroll"><table><thead><tr><th>Business</th><th>Contact</th><th>City</th><th>GSTIN</th><th>Status</th><th></th></tr></thead><tbody>' + A.employers.map((e) => '<tr><td><b>' + esc(e.business_name) + '</b></td><td>' + esc(e.contact_name) + '<br>' + esc(contactOf(e.phone)) + '</td><td>' + esc(e.city) + ', ' + esc(e.state) + '</td><td>' + esc(e.gstin || '—') + '</td><td><span class="pill ' + (e.status === 'approved' ? 'g' : e.status === 'pending' ? 's' : 'r') + '">' + esc(e.status) + '</span></td><td>' + (e.status !== 'approved' ? '<button class="btn b-g" style="min-height:36px;padding:4px 10px" data-a="emp_ok" data-v="' + esc(e.user_id) + '">Approve</button> ' : '') + (e.status !== 'blocked' ? '<button class="btn b-l" style="min-height:36px;padding:4px 10px" data-a="emp_block" data-v="' + esc(e.user_id) + '">Block</button>' : '') + '</td></tr>').join('') + '</tbody></table></div></div>' +
@@ -571,13 +601,29 @@ document.addEventListener('click', async (e) => {
   if (a === 'sendotp') return sendOtp();
   if (a === 'sendotp2') return sendOtp(true);
   if (a === 'verifyotp') return verifyOtp();
-  if (a === 'otpback') { S.otp.step = 'phone'; S.err = ''; return render(); }
+  if (a === 'otpback') { S.otp.step = S.otp.step === 'up' ? 'in' : 'up'; S.err = ''; return render(); }
   if (a === 'savecand') return saveCand();
   if (a === 'editprof') { S.editing = true; return render(); }
   if (a === 'canceledit') { S.editing = false; return render(); }
   if (a === 'pay') return pay();
   if (a === 'recover') return recover();
   if (a === 'upisubmit') return upiSubmit();
+  if (a === 'resetpw') {
+    const ph = (document.getElementById('rp_ph').value || '').replace(/\D/g, '').slice(-10), pw = document.getElementById('rp_pw').value || '';
+    if (!/^\d{10}$/.test(ph) || pw.length < 6) { S.rpMsg = 'Enter a 10-digit number and a password of 6+ characters.'; return render(); }
+    if (!confirm('Set a new password for +91 ' + ph + '?')) return;
+    const j = await call('admin_set_password', { phone: '91' + ph, password: pw });
+    S.rpMsg = j.error ? (j.error === 'not_found' ? 'No account with that number.' : 'Could not set it: ' + j.error) : 'Done. Tell them the new password on a call, not in a group.';
+    return render();
+  }
+  if (a === 'claimfree') {
+    S.err = ''; S.busy = true; render();
+    const j = await call('claim_free', { role: 'salesman' });
+    S.busy = false;
+    if (j.error) { S.err = errText(j.error); call('config').then((c) => { if (!c.error) S.cfg = c; }); await loadMe(true); return render(); }
+    if (j.attempt_id) { location.href = 'test.html#exam=' + j.attempt_id; return; }
+    return render();
+  }
   if (a === 'refresh') { await loadMe(true); return render(); }
   if (a === 'signout') { await sb.auth.signOut(); S.session = null; S.me = null; return go('#/'); }
   if (a === 'delme') { if (!confirm(T('Delete your SkillPakka account and all your certificates? This cannot be undone.', 'क्या आप अपना अकाउंट और सारे सर्टिफ़िकेट मिटाना चाहते हैं?'))) return; const j = await call('delete_me'); if (!j.error) { await sb.auth.signOut(); S.session = null; S.me = null; go('#/'); } return; }
